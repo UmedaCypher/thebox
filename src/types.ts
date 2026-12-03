@@ -18,6 +18,10 @@ export interface Profile {
   preferred_language?: string | null;
   time_zone?: string | null;
   theme_preference?: string | null;
+  /** Apparence choisie (migration du 03/12) : NULL tant que le membre n'a rien choisi. */
+  ui_theme?: string | null;
+  ui_titles?: string | null;
+  ui_prefs_at?: string | null;
   account_type: AccountType | null;
   plan: Plan | null;
   created_at?: string | null;
