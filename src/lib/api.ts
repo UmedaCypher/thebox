@@ -238,11 +238,6 @@ export async function deletePhoto(userId: string, photo: Photo) {
   await supabase.storage.from(WATCH_BUCKET).remove(withThumbs([photo.storage_path]));
 }
 
-export async function setPhotoInGallery(userId: string, photoId: string, inGallery: boolean) {
-  const { error } = await supabase.from('photos').update({ is_public_gallery: inGallery }).eq('id', photoId).eq('user_id', userId);
-  fail(error, 'Mise à jour impossible.');
-}
-
 export async function setMainPhoto(userId: string, watchId: string, photoId: string) {
   await supabase.from('photos').update({ is_main_photo: false }).eq('watch_id', watchId).eq('user_id', userId);
   const { error } = await supabase.from('photos').update({ is_main_photo: true }).eq('id', photoId).eq('user_id', userId);
@@ -466,9 +461,9 @@ const SIZE_RANGES: Record<MarketFilters['size'], [number | null, number | null]>
 export const MARKET_PAGE = 48;
 
 /** Mots d'une recherche, en minuscules, sans accents ni ponctuation. */
-export const searchWords = (q: string) =>
+const searchWords = (q: string) =>
   q.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
-export const containsWords = (text: string, words: string[]) => {
+const containsWords = (text: string, words: string[]) => {
   const h = searchWords(text).join(' ');
   return words.every(w => h.includes(w));
 };
@@ -709,7 +704,7 @@ export async function deleteAccuracy(id: string) {
 
 /* ---------- Déclaration de vol ---------- */
 
-export const THEFT_BUCKET = 'theft-proofs';
+const THEFT_BUCKET = 'theft-proofs';
 
 export interface StolenReport {
   id: string; user_id: string; watch_id: string | null; brand: string; model: string; reference_number: string | null;

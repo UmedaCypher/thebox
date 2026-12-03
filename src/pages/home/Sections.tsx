@@ -7,7 +7,7 @@ import { formatDecimal } from '../../lib/format';
 import s from './Sections.module.css';
 
 /** Photos réelles de la collection du fondateur (public/landing), dans l'ordre des légendes S.photos. */
-export const PHOTOS = [{ key: 'speedmaster' }, { key: 'yachtmaster' }, { key: 'leuba' }, { key: 'tudor' }, { key: 'zenith' }] as const;
+const PHOTOS = [{ key: 'speedmaster' }, { key: 'yachtmaster' }, { key: 'leuba' }, { key: 'tudor' }, { key: 'zenith' }] as const;
 
 const S = defineStrings({
   photos: [

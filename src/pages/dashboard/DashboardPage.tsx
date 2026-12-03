@@ -16,13 +16,12 @@ import { analyseCosts } from '../../lib/costPerWear';
 import { ACC_STRINGS, signed, verdictKey } from '../../components/Accuracy/accuracy';
 import { formatAgo, formatDate, formatEuros, toISODate, todayISO } from '../../lib/format';
 import { listingPrice } from '../../lib/listing';
-import { latestNews } from '../../components/NewsTeaser/NewsTeaser';
-import { Img, LinkButton } from '../../components/ui';
+import { latestNews } from '../../components/NewsTeaser/latestNews';
+import { Button, Img, LinkButton } from '../../components/ui';
 import { useToast } from '../../components/Toast/Toast';
 import WristCheckSheet from '../../components/WristCheck/WristCheckSheet';
 import StreakTrack from '../../components/WristCheck/StreakTrack';
-import { useStreakMessage } from '../../components/WristCheck/StreakPanel';
-import { STREAK_STRINGS } from '../../components/WristCheck/streak';
+import { STREAK_STRINGS, useStreakMessage } from '../../components/WristCheck/streak';
 import { defineStrings, getLocale, useStrings } from '../../i18n';
 import type { Watch } from '../../types';
 import type { AccuracyMeasurement } from '../../lib/api';
@@ -40,6 +39,8 @@ const S = defineStrings({
   change: 'Changer',
   firstWatch: 'Ajouter ma première montre',
   empty: 'Votre écrin est vide',
+  loadError: 'Votre collection n’a pas pu être chargée',
+  retry: 'Réessayer',
   collection: 'Collection',
   watches: (n: number) => (n > 1 ? 'montres' : 'montre'),
   declared: 'déclarés',
@@ -90,6 +91,8 @@ const S = defineStrings({
   change: 'Change',
   firstWatch: 'Add my first watch',
   empty: 'Your watch box is empty',
+  loadError: 'Your collection could not be loaded',
+  retry: 'Try again',
   collection: 'Collection',
   watches: n => (n === 1 ? 'watch' : 'watches'),
   declared: 'declared',
@@ -208,8 +211,8 @@ export default function DashboardPage() {
   const [check, setCheck] = useState<{ watchId?: string | null; day?: string | null } | null>(null);
 
   const [justLogged, setJustLogged] = useState<string | null>(null);
-  const watches = mine.data?.watches ?? [];
-  const wears = mine.data?.wears ?? [];
+  const watches = useMemo(() => mine.data?.watches ?? [], [mine.data]);
+  const wears = useMemo(() => mine.data?.wears ?? [], [mine.data]);
   const byId = useMemo(() => new Map(watches.map(w => [w.id, w])), [watches]);
   const todayWatchId = justLogged ?? wears.find(w => w.worn_on === today)?.watch_id ?? null;
   const todayWatch = todayWatchId ? byId.get(todayWatchId) : undefined;
@@ -292,6 +295,13 @@ export default function DashboardPage() {
                   <b>{t.addShot}</b>
                 </button>
               )}
+            </div>
+          ) : watches.length === 0 && !mine.loading && mine.error ? (
+            // Erreur réseau : ne pas annoncer une collection vide alors qu'elle n'a simplement pas été chargée
+            <div className={`panel ${s.heroEmpty}`} data-tone="ruby" role="alert">
+              <WatchIcon size={40} strokeWidth={1.1} aria-hidden="true" />
+              <h2>{t.loadError}</h2>
+              <Button variant="secondary" onClick={() => mine.reload()}>{t.retry}</Button>
             </div>
           ) : watches.length === 0 && !mine.loading ? (
             <div className={`panel ${s.heroEmpty}`} data-tone="lume">

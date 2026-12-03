@@ -3,43 +3,9 @@ import type { WearStreak } from '../../types';
 import { Button } from '../ui';
 import { useStrings } from '../../i18n';
 import { formatDate } from '../../lib/format';
-import { PHOTO_MILESTONES, STREAK_MILESTONES, STREAK_STRINGS } from './streak';
+import { PHOTO_MILESTONES, STREAK_MILESTONES, STREAK_STRINGS, useStreakMessage } from './streak';
 import StreakTrack from './StreakTrack';
 import s from './WristCheck.module.css';
-
-/** Progression vers le prochain palier, de 0 à 1. */
-export function streakProgress(st: WearStreak) {
-  if (!st.next_milestone) return 1;
-  const prev = [...STREAK_MILESTONES].reverse().find(m => m <= st.current) ?? 0;
-  return Math.min(1, Math.max(0, (st.current - prev) / (st.next_milestone - prev)));
-}
-
-/** Message toujours positif selon l'état de la série. */
-export function useStreakMessage(st: WearStreak | null) {
-  const t = useStrings(STREAK_STRINGS);
-  if (!st || st.status === 'none') return t.firstDay;
-  if (st.status === 'paused') return t.paused(st.paused_length);
-  if (st.status === 'done') return t.doneToday;
-  return t.openToday;
-}
-
-/** Ligne compacte pour l'accueil : la série, et la barre vers le prochain palier. */
-export function StreakLine({ streak }: { streak: WearStreak | null }) {
-  const t = useStrings(STREAK_STRINGS);
-  if (!streak || streak.status === 'none') return null;
-  if (streak.status === 'paused') return <p className={s.lineMuted}>{t.pausedShort}</p>;
-  return (
-    <div className={s.line}>
-      <span className={s.lineCount}><span className={s.dot} aria-hidden="true" />{t.series(streak.current)}</span>
-      {streak.next_milestone && (
-        <span className={s.lineNext}>
-          <span className={s.bar} aria-hidden="true"><i style={{ width: `${streakProgress(streak) * 100}%` }} /></span>
-          {streak.next_milestone}&nbsp;j
-        </span>
-      )}
-    </div>
-  );
-}
 
 /**
  * Bloc complet (portage, profil) : série, meilleure série, prochain palier, rattrapage, badges.

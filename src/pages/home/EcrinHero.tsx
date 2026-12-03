@@ -83,7 +83,7 @@ export default function EcrinHero() {
       const p = Number(getComputedStyle(sectionRef.current!).getPropertyValue('--p')) || 0;
       scene.setProgress(p, true);
       scene.start();
-    });
+    }).catch(() => { /* scène 3D indisponible (hors ligne, chargement raté) : l'image fixe reste affichée */ });
 
     const onResize = () => scene?.resize();
     const onPointer = (e: PointerEvent) => {

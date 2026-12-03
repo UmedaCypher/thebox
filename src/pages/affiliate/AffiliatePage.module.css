@@ -6,8 +6,6 @@
 .block { gap: var(--sp-4); }
 
 /* Rejoindre */
-.steps { display: flex; flex-direction: column; gap: var(--sp-2); padding-left: 1.3em; color: var(--text-2); }
-.steps li::marker { color: var(--brass); font-weight: 700; }
 .example {
   align-self: flex-start; padding: 8px 14px; border-radius: 12px; font-size: var(--fs-sm); color: var(--text-2);
   font-variant-numeric: tabular-nums; background: color-mix(in srgb, var(--brass) 10%, transparent);

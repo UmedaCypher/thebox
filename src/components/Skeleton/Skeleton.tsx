@@ -12,7 +12,7 @@ function Status() {
   return <span className="visually-hidden" role="status">{t.loading}</span>;
 }
 
-export function Bone({ w, h, r, style }: { w?: string | number; h?: string | number; r?: string; style?: CSSProperties }) {
+function Bone({ w, h, r, style }: { w?: string | number; h?: string | number; r?: string; style?: CSSProperties }) {
   return <span className={s.bone} aria-hidden="true" style={{ width: w, height: h, borderRadius: r, ...style }} />;
 }
 
@@ -88,10 +88,3 @@ export function SkeletonCalendar() {
 }
 
 /** Page complète par défaut : en-tête puis grille. */
-export function SkeletonPage({ kind = 'grid' }: { kind?: 'grid' | 'list' | 'detail' }) {
-  return (
-    <div className="page">
-      {kind === 'detail' ? <SkeletonDetail /> : <><SkeletonHeader />{kind === 'grid' ? <SkeletonGrid /> : <SkeletonList />}</>}
-    </div>
-  );
-}

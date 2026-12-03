@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { DependencyList } from 'react';
 
 /** Charge des données asynchrones avec états de chargement et d'erreur, et une fonction pour recharger. */
@@ -10,15 +10,21 @@ export function useLoad<T>(loader: () => Promise<T>, deps: DependencyList, enabl
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const run = useCallback(loader, deps);
 
+  // Seule la réponse du dernier chargement compte : si les filtres changent pendant qu'une requête
+  // est en cours, sa réponse arrivée en retard n'écrase pas celle de la plus récente.
+  const latest = useRef(0);
+
   const reload = useCallback(async () => {
+    const id = ++latest.current;
     setLoading(true);
     setError(null);
     try {
-      setData(await run());
+      const value = await run();
+      if (id === latest.current) setData(value);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Une erreur est survenue.');
+      if (id === latest.current) setError(e instanceof Error ? e.message : 'Une erreur est survenue.');
     } finally {
-      setLoading(false);
+      if (id === latest.current) setLoading(false);
     }
   }, [run]);
 

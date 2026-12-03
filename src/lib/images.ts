@@ -20,7 +20,7 @@ export async function preparePhoto(file: File, maxSide = 2000, quality = 0.86): 
 }
 
 /** Taille des miniatures : assez pour une carte de 320 px sur un écran haute densité. */
-export const THUMB_SIDE = 640;
+const THUMB_SIDE = 640;
 
 /**
  * Prépare la photo pleine taille et sa miniature à partir d'une seule lecture du fichier.

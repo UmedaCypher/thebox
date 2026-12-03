@@ -26,5 +26,6 @@ jobs:
             site/package-lock.json
       - run: npm ci
       - run: npm run lint
+      - run: npm test
       # Sans variables Supabase, le magazine se construit avec les articles du dépôt
       - run: npm run build
