@@ -116,3 +116,7 @@
   .pick:active > div, .day:active:not(:disabled) { transform: none; }
 }
 .streak { margin-bottom: var(--sp-5); }
+
+/* ---------- Style « Moderne » : jours à plat, aujourd'hui en lume plein sans halo ---------- */
+:global(:root[data-style='moderne']) .day { border-color: transparent; background: var(--field); }
+:global(:root[data-style='moderne']) .day[data-today='true'] { background: var(--lume); box-shadow: none; animation: none; }

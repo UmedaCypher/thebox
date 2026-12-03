@@ -1,0 +1,76 @@
+/* ---------- Style « Moderne » (en option, Profil → Apparence) ----------
+   Mêmes couleurs que le style « Classique », dessinées à plat : une seule famille sans empattement,
+   des cartes pleines sans contour ni dégradé ni verre, et un fond uni qui les fait ressortir.
+   Activé par [data-style="moderne"] sur <html>, combinable avec les thèmes Écrin (sombre) et Soie (clair).
+   Les sélecteurs commencent par :root[data-style] : ils l'emportent sur les styles des composants,
+   quel que soit l'ordre de chargement des feuilles. */
+
+:root[data-style='moderne'] {
+  /* Fond plus profond, cartes plus claires : la profondeur vient du contraste, pas de l'ombre */
+  --bg: #170a0d;
+  --surface: #2c161b;
+  --cushion: #3a1d23;
+  --cushion-edge: #3a1d23;
+  --line: rgba(239, 232, 220, 0.10);
+  --line-strong: rgba(239, 232, 220, 0.18);
+  --field: rgba(239, 232, 220, 0.07);
+
+  /* Une seule famille : la grotesque porte aussi les titres et les chiffres */
+  --font-display: var(--font-body);
+
+  /* Le verre devient une matière pleine */
+  --glass-bg: var(--surface);
+  --glass-bg-strong: var(--surface);
+  --glass-border: transparent;
+  --glass-hi: transparent;
+  --glass-blur: 0px;
+  --glass-shadow: none;
+  --aura-1: transparent;
+  --aura-2: transparent;
+  --aura-3: transparent;
+
+  --r-cushion: 20px;
+  --shadow-sm: none;
+  --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+:root[data-style='moderne'][data-theme='soie'] {
+  --bg: #ebe3d6;
+  --surface: #fbf8f3;
+  --cushion: #e3d8c8;
+  --cushion-edge: #e3d8c8;
+  --line: rgba(42, 20, 24, 0.09);
+  --line-strong: rgba(42, 20, 24, 0.16);
+  --field: rgba(42, 20, 24, 0.06);
+  --shadow-md: 0 1px 2px rgba(60, 30, 20, 0.08);
+}
+
+/* Fond uni : pas de halos derrière le contenu ni sur les pages */
+:root[data-style='moderne'] body::before { background: none; }
+:root[data-style='moderne'] .page { background: none; }
+
+/* Titres : grotesque grasse et serrée, à la place du Bodoni */
+:root[data-style='moderne'] :is(h1, h2, h3) { font-weight: 650; letter-spacing: -0.025em; line-height: 1.12; }
+:root[data-style='moderne'] h1 { letter-spacing: -0.035em; }
+
+/* Verre dépoli → surface pleine */
+:root[data-style='moderne'] .glass {
+  background: var(--surface); border-color: transparent; box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+
+/* Cartes : à plat, sans contour, sans dégradé ; la couleur du rôle reste dans le libellé et une teinte légère */
+:root[data-style='moderne'] .panel {
+  background: color-mix(in srgb, var(--tone) 5%, var(--surface));
+  border: 0; box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+:root[data-style='moderne'] .panel[data-tone='plain'] { background: var(--surface); }
+:root[data-style='moderne'] .panel[data-fill] { background: var(--fill); box-shadow: none; }
+:root[data-style='moderne'] .panel[data-surface='bare'] { background: none; }
+
+/* Pastilles : teinte pleine, sans liseré ni lueur */
+:root[data-style='moderne'] .chips li { border-color: transparent; background: color-mix(in srgb, var(--tone) 14%, transparent); }
+:root[data-style='moderne'] .chips li::before { box-shadow: none; }
+
+/* Séparateurs : un filet plein plutôt que la couture en pointillés */
+:root[data-style='moderne'] .seam { background: var(--line-strong); }

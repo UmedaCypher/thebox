@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Camera } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../hooks/useTheme';
+import { useStyle } from '../../hooks/useStyle';
 import { deleteMyAccount, getMyWearStreak, getSubscription, listMyWristChecks, openBillingPortal, saveProfile, thumbSrc, uploadAvatar } from '../../lib/api';
 import StreakPanel from '../../components/WristCheck/StreakPanel';
 import { useLoad } from '../../hooks/useLoad';
@@ -72,6 +73,9 @@ const S = defineStrings({
   theme: 'Thème',
   themeDark: 'Écrin (sombre)',
   themeLight: 'Soie (clair)',
+  uiStyle: 'Style',
+  styleClassic: 'Classique',
+  styleModern: 'Moderne',
   language: 'Langue',
   autoHint: '« Automatique » suit la langue de votre téléphone ou de votre ordinateur.',
   account: 'Compte',
@@ -151,6 +155,9 @@ const S = defineStrings({
   theme: 'Theme',
   themeDark: 'Écrin (dark)',
   themeLight: 'Soie (light)',
+  uiStyle: 'Style',
+  styleClassic: 'Classic',
+  styleModern: 'Modern',
   language: 'Language',
   autoHint: '“Automatic” follows the language of your phone or computer.',
   account: 'Account',
@@ -188,6 +195,7 @@ export default function AccountPage() {
   const toast = useToast();
   const { user, profile, isPremium, founder, refreshProfile, signOut } = useAuth();
   const { theme, setTheme } = useTheme();
+  const { uiStyle, setUiStyle } = useStyle();
   const language = useLanguageSetting();
   const navigate = useNavigate();
   const uid = user!.id;
@@ -413,6 +421,7 @@ export default function AccountPage() {
       <section className={s.section}>
         <h2 className={s.h}>{t.appearance}</h2>
         <Segmented label={t.theme} value={theme} onChange={setTheme} options={[{ value: 'ecrin', label: t.themeDark }, { value: 'soie', label: t.themeLight }]} />
+        <Segmented label={t.uiStyle} value={uiStyle} onChange={setUiStyle} options={[{ value: 'classique', label: t.styleClassic }, { value: 'moderne', label: t.styleModern }]} />
       </section>
 
       <section className={s.section}>

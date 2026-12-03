@@ -8,6 +8,7 @@ import ErrorBoundary from './components/ErrorBoundary/ErrorBoundary';
 import { captureRef, captureSource } from './lib/source';
 import { detectAndroidApp } from './lib/platform';
 import './index.css';
+import './styles/moderne.css';
 
 captureSource();
 captureRef();

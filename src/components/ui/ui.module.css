@@ -283,3 +283,30 @@ select.control {
   opacity: 1; color: color-mix(in srgb, var(--ink) 55%, transparent);
   background: color-mix(in srgb, var(--ink) 10%, transparent); box-shadow: none;
 }
+
+/* ---------- Style « Moderne » : commandes à plat ---------- */
+:global(:root[data-style='moderne']) :is(.primary, .secondary)::before,
+:global(:root[data-style='moderne']) :is(.primary, .secondary)::after { display: none; }
+:global(:root[data-style='moderne']) .btn {
+  letter-spacing: 0;
+  /* Pas de rebond : l'appui s'enfonce et revient d'un mouvement net */
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), transform 200ms var(--ease-out);
+}
+:global(:root[data-style='moderne']) .primary,
+:global(:root[data-style='moderne']) .primary:hover:not(:disabled) { box-shadow: none; }
+:global(:root[data-style='moderne']) .secondary {
+  color: var(--ruby-ink); background: var(--ruby); box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+:global(:root[data-style='moderne']) .secondary:hover:not(:disabled) { color: var(--ruby-ink); background: color-mix(in srgb, var(--ruby) 88%, #fff); box-shadow: none; }
+:global(:root[data-style='moderne']) .control { background: var(--field); border-color: transparent; }
+:global(:root[data-style='moderne']) .control:hover { border-color: var(--line-strong); }
+:global(:root[data-style='moderne']) .control:focus { border-color: var(--brass); }
+:global(:root[data-style='moderne']) .segmented { background: var(--field); border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+:global(:root[data-style='moderne']) .segment[aria-selected='true'] { box-shadow: none; }
+:global(:root[data-style='moderne']) .sheet { background: var(--surface); border-color: transparent; box-shadow: var(--shadow-lg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+:global(:root[data-style='moderne']) .notice { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+:global(:root[data-style='moderne']) .cushion { background: var(--cushion); box-shadow: none; }
+:global(:root[data-style='moderne']) .cushion::after { display: none; }
+:global(:root[data-style='moderne']) .premiumTag { border-color: transparent; background: color-mix(in srgb, var(--brass) 14%, transparent); }
+:global(:root[data-style='moderne']) .statValue { font-weight: 650; letter-spacing: -0.02em; }

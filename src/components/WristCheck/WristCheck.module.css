@@ -147,3 +147,6 @@
 :global(.panel[data-fill]) .node[data-state='next'] { box-shadow: 0 0 0 4px color-mix(in srgb, var(--ink) 10%, transparent); animation: none; }
 :global(.panel[data-fill]) :is(.dot, .bar i, .meter i[data-mid], .scale button[aria-pressed='true']) { box-shadow: none; }
 :global(.panel[data-fill]) .badge[data-earned='true'] { box-shadow: none; }
+
+/* ---------- Style « Moderne » : le lume reste plein, sans lueur ---------- */
+:global(:root[data-style='moderne']) :is(.node, .node[data-state='done'], .node[data-state='next'], .scale button[aria-pressed='true'], .meter i[data-mid], .trackFill) { box-shadow: none; animation: none; }

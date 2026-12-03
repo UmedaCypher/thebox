@@ -22,6 +22,7 @@
       try {
         var t = localStorage.getItem('thebox-theme');
         if (t === 'soie') document.documentElement.setAttribute('data-theme', 'soie');
+        if (localStorage.getItem('arcora-style') === 'moderne') document.documentElement.setAttribute('data-style', 'moderne');
       } catch (e) {}
     </script>
     <!-- Mesure d'audience (Google Tag Manager), chargée seulement après consentement -->

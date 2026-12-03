@@ -358,3 +358,9 @@ a.tile:active { transform: scale(0.985); }
   .page[data-stage='pick'] .heroPick { background: color-mix(in srgb, var(--glass-bg) 60%, transparent); }
 }
 @media (prefers-reduced-motion: reduce) { .stage img { animation: none !important; } }
+
+/* ---------- Style « Moderne » : à plat ---------- */
+:global(:root[data-style='moderne']) .pickCta { border-color: transparent; box-shadow: none; background: color-mix(in srgb, var(--lume) 14%, var(--surface)); }
+:global(:root[data-style='moderne']) :is(.pickCta .shotIcon, .shotCta) { box-shadow: none; }
+:global(:root[data-style='moderne']) .dayDot { border-color: transparent; background: var(--field); }
+:global(:root[data-style='moderne']) .day[data-today='true'] .dayDot { box-shadow: 0 0 0 2px var(--lume); }

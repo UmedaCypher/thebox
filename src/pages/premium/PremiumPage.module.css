@@ -34,3 +34,7 @@
 /* Offre fondateurs */
 .founders { margin-bottom: var(--sp-5); }
 .was { font-size: 0.5em; color: var(--text-3); text-decoration-thickness: 1px; font-family: var(--font-body); vertical-align: middle; }
+
+/* ---------- Style « Moderne » : avantages en aplat, sans liseré ---------- */
+:global(:root[data-style='moderne']) .plan ol.highlights li { border-color: transparent; }
+:global(:root[data-style='moderne']) .plan ul:not(:global(.chips)) li { border-left: 0; padding-left: 0; }
