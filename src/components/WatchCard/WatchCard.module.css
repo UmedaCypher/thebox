@@ -60,9 +60,10 @@
 
 /* Bloc de légende : un panneau de verre dépoli, légèrement fumé, posé en bas de la photo */
 .caption {
-  position: absolute; z-index: 2; left: 6px; right: 6px; bottom: 6px;
+  /* Bandeau pleine largeur collé au bas de la photo ; les coins suivent l'arrondi de la carte */
+  position: absolute; z-index: 2; left: 0; right: 0; bottom: 0;
   display: flex; flex-direction: column; gap: 1px; min-width: 0;
-  padding: 8px 10px 9px; border-radius: calc(var(--r-xl) - 6px);
+  padding: 10px 12px 11px; border-radius: 0;
   color: #fbf6ee; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
   background: rgba(20, 8, 10, 0.3);
   border: 0;
@@ -71,7 +72,6 @@
   backdrop-filter: blur(18px) saturate(1.5) brightness(0.8);
 }
 @media (max-width: 639px) { .model { font-size: var(--fs-md); } .meta { font-size: 0.6875rem; } }
-@media (min-width: 640px) { .caption { left: 8px; right: 8px; bottom: 8px; padding: 10px 12px 11px; border-radius: calc(var(--r-xl) - 8px); } }
 .brand { font-size: var(--fs-xs); font-weight: 600; letter-spacing: 0.02em; color: rgba(251, 246, 238, 0.86); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .model {
   font-family: var(--font-display); font-size: var(--fs-lg); line-height: 1.15;
@@ -82,7 +82,7 @@
 .grid[data-variant='mosaic'] > :nth-child(10n + 1) .brand { font-size: var(--fs-sm); }
 .grid[data-variant='mosaic'] > :nth-child(10n + 1) .model { font-size: clamp(var(--fs-xl), 3.2vw, var(--fs-3xl)); white-space: normal; text-wrap: balance; }
 @media (min-width: 640px) {
-  .grid[data-variant='mosaic'] > :nth-child(10n + 1) .caption { left: 12px; right: auto; bottom: 12px; max-width: calc(100% - 24px); min-width: 55%; padding: 16px 22px 18px; }
+  .grid[data-variant='mosaic'] > :nth-child(10n + 1) .caption { padding: 16px 22px 18px; }
 }
 
 .footer { display: flex; align-items: center; gap: var(--sp-2); margin-top: 3px; min-width: 0; }
