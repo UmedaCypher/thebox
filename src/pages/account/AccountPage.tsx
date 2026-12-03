@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Camera } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../hooks/useTheme';
+import { useTitles } from '../../hooks/useTitles';
 import { deleteMyAccount, getMyWearStreak, getSubscription, listMyWristChecks, openBillingPortal, saveProfile, thumbSrc, uploadAvatar } from '../../lib/api';
 import StreakPanel from '../../components/WristCheck/StreakPanel';
 import { useLoad } from '../../hooks/useLoad';
@@ -70,8 +71,14 @@ const S = defineStrings({
   adminOpen: 'Ouvrir le backoffice',
   appearance: 'Apparence',
   theme: 'Thème',
-  themeDark: 'Écrin (sombre)',
-  themeLight: 'Soie (clair)',
+  themeDark: 'Écrin',
+  themeNeutral: 'Onyx',
+  themeLight: 'Soie',
+  themeHint: 'Écrin : sombre bordeaux · Onyx : sombre neutre · Soie : clair',
+  titles: 'Titres',
+  titlesClassic: 'Classiques',
+  titlesModern: 'Modernes',
+  titlesHint: 'Classiques : Bodoni, à empattements · Modernes : sans empattements',
   language: 'Langue',
   autoHint: '« Automatique » suit la langue de votre téléphone ou de votre ordinateur.',
   account: 'Compte',
@@ -149,8 +156,14 @@ const S = defineStrings({
   adminOpen: 'Open the back office',
   appearance: 'Appearance',
   theme: 'Theme',
-  themeDark: 'Écrin (dark)',
-  themeLight: 'Soie (light)',
+  themeDark: 'Écrin',
+  themeNeutral: 'Onyx',
+  themeLight: 'Soie',
+  themeHint: 'Écrin: dark burgundy · Onyx: dark neutral · Soie: light',
+  titles: 'Headings',
+  titlesClassic: 'Classic',
+  titlesModern: 'Modern',
+  titlesHint: 'Classic: Bodoni serif · Modern: sans serif',
   language: 'Language',
   autoHint: '“Automatic” follows the language of your phone or computer.',
   account: 'Account',
@@ -188,6 +201,7 @@ export default function AccountPage() {
   const toast = useToast();
   const { user, profile, isPremium, founder, refreshProfile, signOut } = useAuth();
   const { theme, setTheme } = useTheme();
+  const { titles, setTitles } = useTitles();
   const language = useLanguageSetting();
   const navigate = useNavigate();
   const uid = user!.id;
@@ -412,7 +426,16 @@ export default function AccountPage() {
 
       <section className={s.section}>
         <h2 className={s.h}>{t.appearance}</h2>
-        <Segmented label={t.theme} value={theme} onChange={setTheme} options={[{ value: 'ecrin', label: t.themeDark }, { value: 'soie', label: t.themeLight }]} />
+        <div className={s.pref}>
+          <p className={s.prefLabel}>{t.theme}</p>
+          <Segmented label={t.theme} value={theme} onChange={setTheme} options={[{ value: 'ecrin', label: t.themeDark }, { value: 'onyx', label: t.themeNeutral }, { value: 'soie', label: t.themeLight }]} />
+          <p className={s.muted}>{t.themeHint}</p>
+        </div>
+        <div className={s.pref}>
+          <p className={s.prefLabel}>{t.titles}</p>
+          <Segmented label={t.titles} value={titles} onChange={setTitles} options={[{ value: 'classique', label: t.titlesClassic }, { value: 'moderne', label: t.titlesModern }]} />
+          <p className={s.muted}>{t.titlesHint}</p>
+        </div>
       </section>
 
       <section className={s.section}>

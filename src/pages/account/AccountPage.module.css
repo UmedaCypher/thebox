@@ -66,3 +66,8 @@
   }
   section.section:not(:global(.panel)) .h { font-size: var(--fs-2xl); }
 }
+
+/* Apparence : chaque réglage avec son libellé visible et son explication */
+.pref { display: flex; flex-direction: column; gap: var(--sp-2); }
+.prefLabel { font-size: var(--fs-sm); font-weight: 600; color: var(--text); }
+.pref .muted { font-size: var(--fs-sm); }

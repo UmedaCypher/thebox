@@ -66,7 +66,7 @@
 
   var CSS =
     '.ac-banner{position:fixed;left:16px;right:16px;bottom:16px;z-index:2147483000;max-width:560px;margin:0 auto;' +
-    'padding:18px 20px;border-radius:18px;border:1px solid rgba(239,232,220,.16);background:rgba(31,14,17,.94);' +
+    'padding:18px 20px;border-radius:18px;border:1px solid rgba(239,232,220,.16);background:var(--consent-bg,rgba(31,14,17,.94));' +
     '-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 24px 60px rgba(0,0,0,.55);' +
     'color:#f3ede3;font:14px/1.5 "Hanken Grotesk Variable","Hanken Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}' +
     '.ac-banner p{margin:0 0 14px}.ac-banner a{color:#c2a072}' +
