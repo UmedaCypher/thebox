@@ -24,6 +24,25 @@
         if (t === 'soie') document.documentElement.setAttribute('data-theme', 'soie');
       } catch (e) {}
     </script>
+    <script>
+      // SEO : une seule adresse officielle par page (https, sans paramètres), pour que Google ne voie pas
+      // http://, ?depuis=… ou une barre finale comme des doublons. Les passeports et profils ont déjà la leur,
+      // ajoutée par le Worker. Les pages de connexion et d'inscription ne sont pas à indexer.
+      (function () {
+        var p = location.pathname.replace(/\/+$/, '') || '/';
+        if (/^\/(passeport|profil)\//.test(p)) return;
+        var l = document.createElement('link');
+        l.rel = 'canonical';
+        l.href = 'https://arcorawatch.com' + p;
+        document.head.appendChild(l);
+        if (/^\/(signup|login|mot-de-passe-oublie|nouveau-mot-de-passe|bienvenue|suppression-compte)$/.test(p)) {
+          var m = document.createElement('meta');
+          m.name = 'robots';
+          m.content = 'noindex';
+          document.head.appendChild(m);
+        }
+      })();
+    </script>
     <!-- Mesure d'audience (Google Tag Manager), chargée seulement après consentement -->
     <script src="/consent.js"></script>
   </head>
