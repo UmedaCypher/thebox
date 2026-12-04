@@ -15,7 +15,7 @@ import s from './AdminPage.module.css';
  */
 
 type Unit = 'count' | 'pct' | 'cents';
-export const KPI: Record<KpiKey, { label: string; unit: Unit; help: string }> = {
+const KPI: Record<KpiKey, { label: string; unit: Unit; help: string }> = {
   members: { label: 'Membres inscrits', unit: 'count', help: 'Comptes créés.' },
   paying: { label: 'Abonnés payants', unit: 'count', help: 'Abonnements Stripe actifs.' },
   mrr_cents: { label: 'MRR', unit: 'cents', help: 'Revenu mensuel récurrent HT (annuels ramenés au mois).' },

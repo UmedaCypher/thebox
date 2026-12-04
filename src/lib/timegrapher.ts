@@ -30,7 +30,7 @@ export interface TimegrapherResult {
 }
 
 /** Enveloppe (environ 10 kHz) d'un signal passé au filtre passe-haut, et sa fréquence exacte. */
-export function envelope(samples: Float32Array, sampleRate: number): { env: Float32Array; rate: number } {
+function envelope(samples: Float32Array, sampleRate: number): { env: Float32Array; rate: number } {
   // Passe-haut du premier ordre vers 1,5 kHz
   const rc = 1 / (2 * Math.PI * 1500), dt = 1 / sampleRate, alpha = rc / (rc + dt);
   const step = Math.max(1, Math.round(sampleRate / ENV_RATE));
@@ -49,7 +49,7 @@ export function envelope(samples: Float32Array, sampleRate: number): { env: Floa
 }
 
 /** Cadence la plus probable : autocorrélation de l'enveloppe à la période de chaque cadence. */
-export function detectBph(env: Float32Array, envRate = ENV_RATE): number {
+function detectBph(env: Float32Array, envRate = ENV_RATE): number {
   // Enveloppe élargie (2 ms) : le tic et le tac, décalés par le défaut de repère, se recouvrent
   const w = Math.max(1, Math.round(envRate * 0.002));
   const wide = new Float32Array(env.length);

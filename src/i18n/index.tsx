@@ -30,13 +30,13 @@ export type LangChoice = 'auto' | Lang;
 
 const KEY = 'thebox-lang';
 
-export const systemLang = (): Lang => {
+const systemLang = (): Lang => {
   const langs = typeof navigator !== 'undefined' ? (navigator.languages?.length ? navigator.languages : [navigator.language]) : [];
   return (langs[0] ?? 'fr').toLowerCase().startsWith('fr') ? 'fr' : 'en';
 };
 
 /** « fr » ou « en » si c'est un choix explicite ; les anciennes valeurs (« fr-FR ») valent « automatique ». */
-export const parseChoice = (v: string | null | undefined): LangChoice => (v === 'fr' || v === 'en' ? v : 'auto');
+const parseChoice = (v: string | null | undefined): LangChoice => (v === 'fr' || v === 'en' ? v : 'auto');
 
 const readStored = (): LangChoice => {
   try { return parseChoice(localStorage.getItem(KEY)); } catch { return 'auto'; }

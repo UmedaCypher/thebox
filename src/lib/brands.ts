@@ -8,7 +8,7 @@ import { supabase } from './supabaseClient';
  */
 
 /** Clé de comparaison : minuscules, sans accents, sans espaces ni ponctuation. */
-export const nameKey = (v: string) =>
+const nameKey = (v: string) =>
   v.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
 const tidy = (v: string) => v.trim().replace(/\s+/g, ' ');

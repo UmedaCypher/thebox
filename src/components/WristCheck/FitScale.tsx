@@ -32,7 +32,7 @@ const S = defineStrings({
 });
 
 const total = (f: PhotoFit) => f.small + f.perfect + f.large;
-export const perfectPct = (f: PhotoFit) => (total(f) ? Math.round((100 * f.perfect) / total(f)) : 0);
+const perfectPct = (f: PhotoFit) => (total(f) ? Math.round((100 * f.perfect) / total(f)) : 0);
 
 /** Score compact (grille de la galerie) : cœur et « Parfaite pour 78 % ». */
 export function FitBadge({ fit, likes }: { fit: PhotoFit; likes: number }) {

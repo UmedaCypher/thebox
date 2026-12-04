@@ -1,4 +1,5 @@
-import { defineStrings } from '../../i18n';
+import { defineStrings, useStrings } from '../../i18n';
+import type { WearStreak } from '../../types';
 
 /** Paliers de la série de portage et des photos. Garder identiques à private.wear_streak() (migration du 02/11). */
 export const STREAK_MILESTONES = [7, 14, 30, 50, 100, 180, 365] as const;
@@ -69,3 +70,12 @@ export const STREAK_STRINGS = defineStrings({
   daysInRow: 'days in a row',
   dayInRow: 'day in a row',
 });
+
+/** Message toujours positif selon l'état de la série. */
+export function useStreakMessage(st: WearStreak | null) {
+  const t = useStrings(STREAK_STRINGS);
+  if (!st || st.status === 'none') return t.firstDay;
+  if (st.status === 'paused') return t.paused(st.paused_length);
+  if (st.status === 'done') return t.doneToday;
+  return t.openToday;
+}

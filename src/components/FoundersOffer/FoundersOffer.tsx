@@ -1,14 +1,8 @@
-import { useEffect, useState } from 'react';
 import { Sparkles } from 'lucide-react';
-import { getFoundersOffer } from '../../lib/api';
-import type { FoundersOffer as Offer } from '../../lib/api';
-import { canPurchase, FOUNDERS_OFFER, PREMIUM_MONTH_EUR, PREMIUM_YEAR_EUR } from '../../lib/features';
-import { formatEuros } from '../../lib/format';
+import { FOUNDERS_OFFER, PREMIUM_MONTH_EUR, PREMIUM_YEAR_EUR } from '../../lib/features';
+import { eur, useFoundersOffer } from './useFoundersOffer';
 import { defineStrings, useStrings } from '../../i18n';
 import s from './FoundersOffer.module.css';
-
-/** 1 € plutôt que 1,00 € ; 9,99 € garde ses centimes */
-export const eur = (n: number) => formatEuros(n, !Number.isInteger(n));
 
 const S = defineStrings({
   kicker: 'Offre membres fondateurs',
@@ -21,20 +15,6 @@ const S = defineStrings({
   text: (m: string, y: string) => `For the first year, instead of ${m} a month or ${y} a year. Then the regular price; cancel anytime.`,
   seats: (n: number, total: number) => `Only ${n} seat${n > 1 ? 's' : ''} left out of ${total}`,
 });
-
-/** L'offre fondateurs est-elle disponible pour ce visiteur ? (chargée une fois, partagée) */
-let cache: Promise<Offer | null> | null = null;
-export function useFoundersOffer() {
-  const [offer, setOffer] = useState<Offer | null>(null);
-  useEffect(() => {
-    if (!canPurchase()) return;
-    cache ??= getFoundersOffer();
-    let alive = true;
-    cache.then(o => { if (alive) setOffer(o); });
-    return () => { alive = false; };
-  }, []);
-  return offer && offer.open && !offer.claimed ? offer : null;
-}
 
 /** Bandeau de l'offre fondateurs, avec le compteur de places. N'affiche rien si l'offre n'est pas disponible. */
 export default function FoundersOffer({ compact = false }: { compact?: boolean }) {

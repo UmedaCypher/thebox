@@ -67,6 +67,9 @@ export default defineConfig({
         // servies à part : l'app installée ne doit pas les remplacer par son index.html.
         navigateFallbackDenylist: [/^\/magazine/, /^\/au-poignet/, /^\/en\//, /^\/sitemap/, /^\/robots\.txt$/],
         globPatterns: ['**/*.{js,css,html,ico,png,svg,webmanifest}'],
+        // Hors préchargement (environ 4,5 Mo) : captures du Play Store, grandes icônes, scène 3D de l'accueil visiteur
+        // et back-office. Ils restent servis normalement, à la demande ; seule l'app hors ligne s'en passe.
+        globIgnores: ['screenshots/**', 'icons/icon-1024x1024.png', 'icons/icon-384x384.png', 'assets/ecrinScene-*.js', 'assets/*Admin*'],
         runtimeCaching: [
           {
             urlPattern: ({ request }) => request.destination === 'font',

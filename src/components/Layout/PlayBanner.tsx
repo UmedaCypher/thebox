@@ -4,7 +4,7 @@ import { isAndroidApp } from '../../lib/platform';
 import { defineStrings, useLang, useStrings } from '../../i18n';
 import s from './PlayBanner.module.css';
 
-export const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.arcorawatch.app';
+const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.arcorawatch.app';
 const KEY = 'arcora-play-banner-closed';
 
 const S = defineStrings({
