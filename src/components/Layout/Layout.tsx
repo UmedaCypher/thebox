@@ -2,6 +2,7 @@ import { scrollToElement, scrollToTop, useMotion } from '../../lib/motion';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { BookOpen, CalendarDays, Images, MessageCircle, Newspaper, Sparkles, Store, Users, Watch, LayoutGrid } from 'lucide-react';
 import { useEffect } from 'react';
+import { useUiPrefsSync } from '../../hooks/useUiPrefsSync';
 import { useAuth } from '../../contexts/AuthContext';
 import { LinkButton } from '../ui';
 import GlobalSearch from '../Search/GlobalSearch';
@@ -211,7 +212,8 @@ function Footer({ loggedIn }: { loggedIn: boolean }) {
 }
 
 export default function Layout() {
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
+  useUiPrefsSync(user ? profile : null);
   const { pathname, hash } = useLocation();
   const unread = useUnreadCount(Boolean(user), pathname);
   const inMessages = pathname.startsWith('/messages');

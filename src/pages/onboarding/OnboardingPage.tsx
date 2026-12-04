@@ -13,6 +13,9 @@ import { FREE_WATCH_LIMIT, canPurchase, premiumPrices } from '../../lib/features
 import { allPremiumFeatures } from '../../lib/premium';
 import FoundersOffer from '../../components/FoundersOffer/FoundersOffer';
 import { Button, LinkButton, Notice, Segmented, TextField, Toggle } from '../../components/ui';
+import { useTheme } from '../../hooks/useTheme';
+import { useTitles } from '../../hooks/useTitles';
+import { saveUiPrefs } from '../../lib/uiPrefs';
 import s from './OnboardingPage.module.css';
 
 /*
@@ -62,6 +65,11 @@ const S = defineStrings({
   skip: 'Passer',
   slideOf: (i: number, n: number) => `${i} sur ${n}`,
   language: 'Langue',
+  theme: 'Thème',
+  themes: { ecrin: 'Écrin', onyx: 'Onyx', soie: 'Soie' },
+  themeHint: 'Écrin : sombre bordeaux · Onyx : sombre neutre · Soie : clair. Modifiable à tout moment dans votre profil.',
+  titles: 'Titres',
+  titlesOptions: { classique: 'Classiques', moderne: 'Modernes' },
   continue: 'Continuer',
   profileTitle: 'Votre profil',
   profileLead: 'Votre pseudo est la seule chose que les autres membres voient de vous. Vous pourrez tout changer plus tard.',
@@ -123,6 +131,11 @@ const S = defineStrings({
   skip: 'Skip',
   slideOf: (i, n) => `${i} of ${n}`,
   language: 'Language',
+  theme: 'Theme',
+  themes: { ecrin: 'Écrin', onyx: 'Onyx', soie: 'Soie' },
+  themeHint: 'Écrin: dark burgundy · Onyx: dark neutral · Soie: light. You can change it anytime in your profile.',
+  titles: 'Headings',
+  titlesOptions: { classique: 'Classic', moderne: 'Modern' },
   continue: 'Continue',
   profileTitle: 'Your profile',
   profileLead: 'Your username is the only thing other members see about you. You can change everything later.',
@@ -284,6 +297,8 @@ export default function OnboardingPage() {
   const { user, profile, refreshProfile, isPremium } = useAuth();
   const navigate = useNavigate();
   const { choice, change } = useLanguageSetting();
+  const { theme, setTheme } = useTheme();
+  const { titles, setTitles } = useTitles();
   const [step, setStep] = useState(0);
   const [needs, setNeeds] = useState<Need[]>([]);
   const order = useMemo(() => [...needs, ...NEEDS.filter(n => !needs.includes(n))], [needs]);
@@ -340,7 +355,20 @@ export default function OnboardingPage() {
               <Segmented label={t.language} value={choice} onChange={(v: LangChoice) => change(v)}
                 options={[{ value: 'auto', label: c.language.auto }, { value: 'fr', label: 'Français' }, { value: 'en', label: 'English' }]} />
             </div>
-            <Button block onClick={() => setStep(1)}>{t.continue}</Button>
+            {/* L'apparence change en direct : le membre voit le résultat avant de continuer */}
+            <div className={s.field}>
+              <span className={s.label}>{t.theme}</span>
+              <Segmented label={t.theme} value={theme} onChange={setTheme}
+                options={[{ value: 'ecrin', label: t.themes.ecrin }, { value: 'onyx', label: t.themes.onyx }, { value: 'soie', label: t.themes.soie }]} />
+            </div>
+            <div className={s.field}>
+              <span className={s.label}>{t.titles}</span>
+              <Segmented label={t.titles} value={titles} onChange={setTitles}
+                options={[{ value: 'classique', label: t.titlesOptions.classique }, { value: 'moderne', label: t.titlesOptions.moderne }]} />
+              <span className={s.hint}>{t.themeHint}</span>
+            </div>
+            {/* Continuer enregistre aussi le choix (même par défaut) : il compte dans les statistiques d'apparence */}
+            <Button block onClick={() => { saveUiPrefs(); setStep(1); }}>{t.continue}</Button>
           </section>
         )}
 

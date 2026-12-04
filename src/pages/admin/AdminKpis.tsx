@@ -6,6 +6,8 @@ import type { AdminFunnel, AdminKpis, AdminOkr, FoundersOffer, KpiKey } from '..
 import { Button, Notice, Segmented, SelectField, TextField, Toggle } from '../../components/ui';
 import { useToast } from '../../components/Toast/Toast';
 import { formatEuros, formatNumber } from '../../lib/format';
+import { getAdminUiPrefs } from '../../lib/uiPrefs';
+import type { AdminUiPrefs } from '../../lib/uiPrefs';
 import s from './AdminPage.module.css';
 
 /*
@@ -246,6 +248,49 @@ export function Funnel() {
             );
           })}
         </ol>
+      )}
+    </section>
+  );
+}
+
+/* ---------- Apparence : thèmes et titres les plus utilisés ---------- */
+const THEME_NAME: Record<string, string> = { ecrin: 'Écrin', onyx: 'Onyx', soie: 'Soie' };
+const TITLES_NAME: Record<string, string> = { classique: 'titres classiques', moderne: 'titres modernes' };
+
+export function UiPrefs() {
+  const [d, setD] = useState<AdminUiPrefs | null | undefined>(undefined);
+  useEffect(() => { getAdminUiPrefs().then(setD); }, []);
+  const pct = (n: number, of: number) => (of > 0 ? Math.round((100 * n) / of) : 0);
+  return (
+    <section className={s.section}>
+      <div className={s.sectionHead}>
+        <h2 className={s.h}>Apparence</h2>
+      </div>
+      <p className={s.small}>Thème et titres de chaque membre. Ceux qui n’ont jamais choisi voient les réglages par défaut (Écrin, titres classiques) et sont comptés dedans.</p>
+      {d === undefined ? <p className={s.small}>Chargement…</p> : d === null ? (
+        <Notice>Lancez la mise à jour SQL « apparence » pour afficher la répartition.</Notice>
+      ) : d.total === 0 ? <p className={s.small}>Aucun membre pour l’instant.</p> : (
+        <>
+          <p className={s.small}>{formatNumber(d.chosen)} membre{d.chosen > 1 ? 's' : ''} sur {formatNumber(d.total)} ont fait un choix ({pct(d.chosen, d.total)}&nbsp;%).</p>
+          <ol className={s.funnel}>
+            {d.rows.map(r => {
+              const p = pct(r.users, d.total);
+              return (
+                <li key={`${r.theme}-${r.titles}`} className={s.funnelStep}>
+                  <span className={s.funnelLabel}>
+                    <strong>{THEME_NAME[r.theme] ?? r.theme}, {TITLES_NAME[r.titles] ?? r.titles}</strong>
+                    <span className={s.small}>{formatNumber(r.chosen)} choisi{r.chosen > 1 ? 's' : ''} · {formatNumber(r.active_30d)} actif{r.active_30d > 1 ? 's' : ''} sur 30 jours</span>
+                  </span>
+                  <span className={s.funnelBar} aria-hidden="true"><i style={{ width: `${Math.max(p, 1)}%` }} /></span>
+                  <span className={s.funnelValue}>
+                    <b className="num">{p}&nbsp;%</b>
+                    <span className={s.small}>{formatNumber(r.users)}</span>
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+        </>
       )}
     </section>
   );
