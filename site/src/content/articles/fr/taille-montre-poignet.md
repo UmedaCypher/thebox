@@ -1,6 +1,6 @@
 ---
 title: "Quelle taille de montre pour mon poignet ? Le guide complet"
-description: "Diamètre, entre-cornes, épaisseur : comment choisir une montre à la bonne taille pour votre tour de poignet, avec un tableau de repères et la méthode pour mesurer."
+description: "Diamètre, corne à corne, épaisseur : comment choisir la bonne taille de montre pour votre poignet, avec un tableau de repères et la méthode pour mesurer."
 lang: fr
 translationKey: watch-size-wrist
 category: Guides
@@ -21,13 +21,28 @@ Deux mesures comptent, et la seconde est souvent oubliée.
 
 **La largeur du dessus du poignet.** Posez une règle à plat sur le poignet et mesurez la partie plate, d'un bord à l'autre. C'est sur cette surface que la montre repose, et c'est elle qui décide si une montre « tient » ou déborde.
 
-## Le chiffre qui compte vraiment : l'entre-cornes
+## Comment mesurer le diamètre d'une montre
 
-Tout le monde regarde le diamètre du boîtier. C'est pourtant la distance **entre-cornes** (ou *lug-to-lug*), de l'extrémité d'une corne à l'autre, qui fait la différence.
+Le diamètre se mesure **d'un bord à l'autre du boîtier, couronne exclue**, en général de 9 h à 3 h. Un pied à coulisse donne une mesure précise ; une règle suffit pour un ordre d'idée. C'est la valeur qu'indiquent les fabricants : une montre « de 40 mm » mesure 40 mm sans sa couronne.
 
-La règle est simple : **l'entre-cornes ne doit pas dépasser la largeur du dessus de votre poignet.** Si les cornes débordent, le bracelet part dans le vide et la montre paraît trop grande, quel que soit son diamètre.
+Trois autres mesures complètent le portrait d'une montre :
 
-C'est pour ça qu'une montre de 40 mm aux cornes courtes peut mieux tomber qu'une montre de 38 mm aux cornes longues. Les fiches techniques sérieuses indiquent l'entre-cornes ; sinon, les forums et les vidéos de revue le mentionnent souvent.
+| Mesure | Comment la prendre |
+|---|---|
+| Diamètre | D'un bord à l'autre du boîtier, de 9 h à 3 h, sans la couronne |
+| Corne à corne | De l'extrémité d'une corne à celle d'en face, de 12 h à 6 h |
+| Épaisseur | Du verre au fond du boîtier, montre vue de profil |
+| Entrecorne | Entre les deux cornes, côté intérieur, là où s'attache le bracelet |
+
+Pour une montre coussin ou rectangulaire, le diamètre ne suffit pas : regardez la largeur et la longueur du boîtier. L'entrecorne, elle, sert surtout à choisir un bracelet : notre guide pour [changer le bracelet de sa montre](/magazine/changer-bracelet-montre/) l'explique. Dans Arcora, notez ces mesures dans la fiche de chaque montre : vous comparerez d'un coup d'œil les tailles de votre collection.
+
+## Le chiffre qui compte vraiment : la longueur corne à corne
+
+Tout le monde regarde le diamètre du boîtier. C'est pourtant la distance **corne à corne** (ou *lug-to-lug*), de l'extrémité d'une corne à l'autre, qui fait la différence.
+
+La règle est simple : **la longueur corne à corne ne doit pas dépasser la largeur du dessus de votre poignet.** Si les cornes débordent, le bracelet part dans le vide et la montre paraît trop grande, quel que soit son diamètre.
+
+C'est pour ça qu'une montre de 40 mm aux cornes courtes peut mieux tomber qu'une montre de 38 mm aux cornes longues. Les fiches techniques sérieuses indiquent la longueur corne à corne ; sinon, les forums et les vidéos de revue le mentionnent souvent.
 
 ## Les repères par tour de poignet
 
@@ -66,7 +81,7 @@ C'est exactement ce que permet la galerie au poignet d'Arcora : chaque photo ind
 ## En résumé
 
 1. Mesurez votre tour de poignet **et** la largeur du dessus du poignet.
-2. Vérifiez que l'entre-cornes ne dépasse pas cette largeur.
+2. Vérifiez que la longueur corne à corne ne dépasse pas cette largeur.
 3. Servez-vous du tableau comme point de départ, puis tenez compte de la lunette, du cadran et de l'épaisseur.
 4. Regardez des photos sur des poignets de votre taille avant de vous décider.
 
@@ -74,12 +89,12 @@ C'est exactement ce que permet la galerie au poignet d'Arcora : chaque photo ind
 
 ### Quelle taille de montre pour un poignet de 16 cm ?
 
-Pour un poignet d'environ 16 cm, un diamètre de 36 à 39 mm convient en général, avec un entre-cornes qui ne dépasse pas 46 mm environ. Vérifiez surtout que les cornes ne débordent pas du dessus du poignet : c'est ce qui décide si la montre tombe bien.
+Pour un poignet d'environ 16 cm, un diamètre de 36 à 39 mm convient en général, avec une longueur corne à corne qui ne dépasse pas 46 mm environ. Vérifiez surtout que les cornes ne débordent pas du dessus du poignet : c'est ce qui décide si la montre tombe bien.
 
 ### Une montre de 40 mm est-elle trop grande pour un petit poignet ?
 
-Pas forcément. Une montre de 40 mm aux cornes courtes et à la lunette large peut très bien aller sur un poignet de 15 à 16 cm. Regardez l'entre-cornes et l'épaisseur plutôt que le seul diamètre, et comparez sur des photos de poignets de votre taille dans la [galerie au poignet](/galerie).
+Pas forcément. Une montre de 40 mm aux cornes courtes et à la lunette large peut très bien aller sur un poignet de 15 à 16 cm. Regardez la longueur corne à corne et l'épaisseur plutôt que le seul diamètre, et comparez sur des photos de poignets de votre taille dans la [galerie au poignet](/galerie).
 
 ### Comment mesurer son tour de poignet sans mètre ?
 
-Enroulez une bande de papier juste au-dessus de l'os du poignet, marquez le point de jonction au stylo, puis posez la bande à plat sur une règle. Mesurez aussi la largeur du dessus du poignet : c'est la limite à ne pas dépasser pour l'entre-cornes.
+Enroulez une bande de papier juste au-dessus de l'os du poignet, marquez le point de jonction au stylo, puis posez la bande à plat sur une règle. Mesurez aussi la largeur du dessus du poignet : c'est la limite à ne pas dépasser pour la longueur corne à corne.

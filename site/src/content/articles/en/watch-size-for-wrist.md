@@ -21,6 +21,21 @@ Two measurements matter, and most people forget the second one.
 
 **The width of the top of your wrist.** Lay a ruler across your wrist and measure the flat part from edge to edge. That's the surface the watch actually sits on, and it decides whether a watch fits or overhangs.
 
+## How to measure your watch size
+
+Case diameter is measured **from one edge of the case to the other, without the crown**, usually from 9 to 3 o'clock. A caliper gives a precise reading; a ruler is enough for a rough idea. It's the figure manufacturers quote: a "40 mm" watch measures 40 mm without its crown.
+
+Three other measurements complete the picture:
+
+| Measurement | How to take it |
+|---|---|
+| Diameter | Edge to edge across the case, 9 to 3 o'clock, without the crown |
+| Lug-to-lug | From the tip of one lug to the tip of the opposite one, 12 to 6 o'clock |
+| Thickness | From the crystal to the caseback, seen side-on |
+| Lug width | Between the two lugs, on the inside, where the strap attaches |
+
+For a cushion or rectangular watch, diameter isn't enough: look at the case width and length. Lug width is mostly useful for choosing a strap: our guide to [changing a watch strap](/en/magazine/change-watch-strap/) explains it. In Arcora, save these measurements on each watch's page: you'll compare the sizes across your collection at a glance.
+
 ## The number that really matters: lug-to-lug
 
 Everyone looks at case diameter. But it's the **lug-to-lug** distance, from the tip of one lug to the tip of the other, that makes or breaks the fit.

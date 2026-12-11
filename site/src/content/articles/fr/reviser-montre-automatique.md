@@ -18,6 +18,19 @@ Il n'existe pas de fréquence unique. Chaque fabricant donne sa recommandation, 
 
 Le bon réflexe : vérifier la recommandation de la marque dans le livret de garantie ou sur son site, puis noter la date de chaque révision.
 
+## Les intervalles recommandés par marque
+
+Voici ce qu'indiquent quelques grandes marques pour leurs montres mécaniques récentes. Ce sont des repères : la notice de votre montre et son état réel priment.
+
+| Marque | Révision complète recommandée | À noter |
+|---|---|---|
+| Rolex | Environ tous les 10 ans | Les modèles anciens demandent souvent plus tôt |
+| Tudor | Environ tous les 10 ans | Plus tôt si la montre va souvent dans l'eau |
+| Omega | Tous les 5 à 8 ans | Contrôle d'étanchéité conseillé chaque année |
+| Breitling | Tous les 4 à 6 ans | Entretien intermédiaire conseillé tous les 2 ans |
+
+Les montres anciennes, ou équipées de mouvements plus simples, sont en général à réviser plus souvent, autour de 4 à 6 ans.
+
 ## Que se passe-t-il pendant une révision complète ?
 
 L'horloger démonte entièrement le mouvement, nettoie chaque pièce, remplace celles qui sont usées, relubrifie, remonte et règle la précision. Il change aussi les joints et teste l'étanchéité. Selon les ateliers, le boîtier et le bracelet peuvent être nettoyés ou polis : précisez si vous ne voulez **pas** de polissage, car il arrondit les arêtes et peut faire perdre de la valeur à une montre de collection.
