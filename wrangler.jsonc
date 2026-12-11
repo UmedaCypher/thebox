@@ -12,6 +12,10 @@
     // Application d'une seule page : toute adresse inconnue (/collection, /montre/…) renvoie index.html.
     "not_found_handling": "single-page-application",
     // Seules ces pages passent par le Worker ; tout le reste est servi directement.
-    "run_worker_first": ["/passeport/*", "/profil/*", "/magazine/*", "/en/magazine/*", "/au-poignet/*"]
+    "run_worker_first": [
+      "/passeport/*", "/profil/*", "/magazine/*", "/en/magazine/*", "/au-poignet/*",
+      // Pages publiques de l'app : le Worker y écrit leur titre et leur description (src/lib/seoPages.ts)
+      "/galerie", "/marche", "/premium", "/faq", "/a-propos", "/contact", "/presse", "/arcora-vs", "/montres-volees"
+    ]
   }
 }

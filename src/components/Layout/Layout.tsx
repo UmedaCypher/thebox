@@ -13,6 +13,7 @@ import type { LangChoice } from '../../i18n';
 import { COMMON } from '../../i18n/common';
 import { useLanguageSetting } from '../../i18n/useLanguageSetting';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
+import { usePageSeo } from '../../hooks/usePageSeo';
 import { pageTitle } from './pageTitle';
 import PlayBanner from './PlayBanner';
 import JoinBanner from './JoinBanner';
@@ -221,6 +222,8 @@ export default function Layout() {
   // Dans une conversation sur téléphone, la zone de saisie remplace la barre d'onglets.
   const inThread = /^\/messages\/[^/]+/.test(pathname);
   const t = useStrings(S);
+  const { lang } = useLang();
+  usePageSeo(pathname, lang, pageTitle(pathname, Boolean(user)));
   useMotion();
   // Recherche sous l'en-tête sur téléphone : pour les membres, hors conversation et hors accueil guidé
   const phone = useMediaQuery('(max-width: 859px)');
