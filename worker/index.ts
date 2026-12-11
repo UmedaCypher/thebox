@@ -8,6 +8,9 @@
  * le Worker ne bloque jamais l'affichage.
  */
 
+import { SEO_PAGES, seoPath } from '../src/lib/seoPages';
+import type { SeoText } from '../src/lib/seoPages';
+
 interface Env {
   ASSETS: { fetch: (req: Request | string) => Promise<Response> };
 }
@@ -134,6 +137,17 @@ function withMeta(res: Response, m: Meta): Response {
   return new Response(out.body, { status: out.status, headers });
 }
 
+/** Pages publiques de l'app : leur propre titre et leur description dans le HTML que lit Google (sinon ceux de l'accueil). */
+function withPageText(res: Response, t: SeoText, url: string): Response {
+  return new HTMLRewriter()
+    .on('title', { element: el => { el.remove(); } })
+    .on('meta[name="description"]', { element: el => el.setAttribute('content', t.description) })
+    .on('meta[property="og:title"]', { element: el => el.setAttribute('content', t.title) })
+    .on('meta[property="og:description"]', { element: el => el.setAttribute('content', t.description) })
+    .on('head', { element: el => el.append(`<title>${esc(t.title)}</title><meta property="og:url" content="${esc(url)}" />`, { html: true }) })
+    .transform(res);
+}
+
 const MAGAZINE = /^\/(?:en\/)?magazine(?:\/|$)|^\/au-poignet(?:\/|$)/;
 
 /** Le repli de la SPA se reconnaît à la racine de l'app React, absente des pages Astro. */
@@ -157,6 +171,8 @@ export default {
     // Magazine et « au poignet » : une adresse inconnue renvoie l'app (repli de la SPA) avec un statut 200,
     // que Google indexerait. On sert à la place la page 404 du magazine, avec le bon statut.
     if (MAGAZINE.test(url.pathname)) return magazinePage(page, request, env);
+    const seo = SEO_PAGES[seoPath(url.pathname)];
+    if (seo) return withPageText(page, seo.fr, `${SITE}${seoPath(url.pathname)}`);
     try {
       const cfg = await getConfig(env, url.origin);
       if (!cfg) return page;
