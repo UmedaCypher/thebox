@@ -18,6 +18,19 @@ There's no single interval. Each manufacturer gives its own recommendation, and 
 
 The right habit: check the brand's recommendation in the warranty booklet or on its website, then log the date of every service.
 
+## Recommended service intervals by brand
+
+Here's what some major brands recommend for their recent mechanical watches. Treat these as guidelines: your watch's manual and its actual condition come first.
+
+| Brand | Recommended full service | Note |
+|---|---|---|
+| Rolex | About every 10 years | Older models often need it sooner |
+| Tudor | About every 10 years | Sooner if the watch often goes in the water |
+| Omega | Every 5 to 8 years | Water-resistance check advised every year |
+| Breitling | Every 4 to 6 years | Interim maintenance advised every 2 years |
+
+Vintage watches, or watches with simpler movements, generally need servicing more often, around every 4 to 6 years.
+
 ## What happens during a full service?
 
 The watchmaker fully strips the movement, cleans every part, replaces worn components, re-lubricates, reassembles and regulates the timekeeping. Gaskets are replaced and water resistance is tested. Depending on the workshop, the case and bracelet may be cleaned or polished: say so if you do **not** want polishing, because it softens the case edges and can reduce the value of a collector's piece.
