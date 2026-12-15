@@ -4,6 +4,8 @@
 {
   "name": "thebox",
   "compatibility_date": "2026-10-28",
+  // Prévisualisations des PR (commande « npx wrangler preview » des builds Cloudflare) : ce bloc, même vide, est obligatoire.
+  "previews": {},
   // Petit Worker (worker/index.ts) : ajoute l'aperçu des liens partagés (titre, photo) aux passeports et profils.
   "main": "worker/index.ts",
   "assets": {
