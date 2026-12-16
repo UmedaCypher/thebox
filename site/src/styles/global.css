@@ -172,6 +172,10 @@ a.wordmark.only-visitor { display: inline; }
 
 /* Titres */
 h1, h2, h3 { font-family: var(--font-display); font-weight: 500; line-height: 1.15; letter-spacing: -0.005em; text-wrap: balance; }
+/* Titres modernes par défaut, comme dans l'app (plus lisibles) ; classiques (Bodoni) si le membre les a choisis dans l'app */
+:root[data-titles='moderne'] { --font-display: var(--font-body); }
+:root[data-titles='moderne'] :is(h1, h2, h3) { font-weight: 600; letter-spacing: -0.02em; }
+:root[data-titles='moderne'] h1 { letter-spacing: -0.03em; }
 .eyebrow { font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--brass); margin: 0 0 12px; }
 
 /* Accueil du magazine */

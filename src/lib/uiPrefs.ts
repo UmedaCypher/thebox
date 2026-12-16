@@ -11,7 +11,7 @@ export function saveUiPrefs() {
   try { theme = localStorage.getItem('thebox-theme'); titles = localStorage.getItem('arcora-titles'); } catch { /* stockage indisponible */ }
   void supabase.auth.getSession().then(({ data }) => {
     if (!data.session) return;
-    return supabase.rpc('set_my_ui_prefs', { p_theme: theme ?? 'ecrin', p_titles: titles ?? 'classique' });
+    return supabase.rpc('set_my_ui_prefs', { p_theme: theme ?? 'ecrin', p_titles: titles ?? 'moderne' });
   }).catch(() => { /* hors ligne ou fonction absente : sans conséquence */ });
 }
 

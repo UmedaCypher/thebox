@@ -23,6 +23,6 @@ export function useUiPrefsSync(profile: Profile | null) {
       }
       return;
     }
-    if ((localTheme ?? 'ecrin') !== profile.ui_theme || (localTitles ?? 'classique') !== profile.ui_titles) saveUiPrefs();
+    if ((localTheme ?? 'ecrin') !== profile.ui_theme || (localTitles ?? 'moderne') !== profile.ui_titles) saveUiPrefs();
   }, [profile]);
 }

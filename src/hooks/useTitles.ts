@@ -19,11 +19,11 @@ export function applyTitles(v: Titles) {
 }
 
 /**
- * Typographie des titres : « classique » (Bodoni, par défaut) ou « moderne » (la grotesque du texte).
+ * Typographie des titres : « moderne » (la grotesque du texte, par défaut, plus lisible) ou « classique » (Bodoni).
  * Appliquée avant l'affichage par le script d'index.html.
  */
 export function useTitles() {
-  const [titles, setTitlesState] = useState<Titles>(() => storedTitles() ?? 'classique');
+  const [titles, setTitlesState] = useState<Titles>(() => storedTitles() ?? 'moderne');
   const setTitles = useCallback((v: Titles) => {
     setTitlesState(v);
     applyTitles(v);
