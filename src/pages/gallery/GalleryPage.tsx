@@ -12,6 +12,7 @@ import { formatDecimal } from '../../lib/format';
 import { defineStrings, useStrings } from '../../i18n';
 import { COMMON } from '../../i18n/common';
 import CommunityNav from '../../components/CommunityNav/CommunityNav';
+import ShareShotButton from '../../components/ShareShot/ShareShotButton';
 import s from './GalleryPage.module.css';
 import { SkeletonGrid } from '../../components/Skeleton/Skeleton';
 
@@ -215,6 +216,8 @@ function GalleryView() {
         <div className={s.viewer} role="dialog" aria-modal="true" aria-label={`${viewer.brand} ${viewer.model}`} onClick={() => setViewer(null)}>
           <div className={s.viewerCard} onClick={e => e.stopPropagation()}>
             <img src={viewer.url} alt={t.onWrist(`${viewer.brand} ${viewer.model}`)} className={s.viewerImg} />
+            <ShareShotButton iconOnly className={s.viewerShare}
+              shot={{ photo: viewer.url, brand: viewer.brand, model: viewer.model, wristCm: viewer.wrist_size_cm, username: viewer.username }} />
             <IconButton label={t.close} className={s.viewerClose} onClick={() => setViewer(null)}><X size={20} /></IconButton>
             <span className={s.viewerTop}>
               {viewer.username ? <Link to={`/profil/${viewer.username}`}>@{viewer.username}</Link> : t.member}

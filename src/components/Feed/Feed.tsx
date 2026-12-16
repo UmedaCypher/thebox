@@ -10,6 +10,7 @@ import type { Watch } from '../../types';
 import { Button, Img, Notice, SelectField, TextArea } from '../ui';
 import { formatAgo, formatEuros } from '../../lib/format';
 import { defineStrings, useStrings } from '../../i18n';
+import ShareShotButton from '../ShareShot/ShareShotButton';
 import s from './Feed.module.css';
 
 const S = defineStrings({
@@ -90,6 +91,10 @@ export function FeedCard({ item, uid, onRemoved }: { item: FeedItem; uid: string
   const [comments, setComments] = useState<PostComment[] | null>(null);
   const [draft, setDraft] = useState('');
   const img = item.photo_path ? (item.kind === 'post' ? { src: photoUrl(item.photo_path)!, fallback: null } : thumbSrc(item.photo_path)) : null;
+  // Photo à partager dans un cadre Arcora : wrist shot, ou photo d'un post (pas les annonces, qui ont leur passeport)
+  const shot = item.photo_path && item.kind !== 'listing'
+    ? { photo: photoUrl(item.photo_path)!, brand: item.watch?.brand, model: item.watch?.model, username: item.author.username }
+    : null;
   const target = item.kind === 'listing' && item.watch ? `/passeport/${item.watch.id}` : item.kind === 'wrist' ? '/galerie' : null;
 
   const like = async () => {
@@ -149,7 +154,13 @@ export function FeedCard({ item, uid, onRemoved }: { item: FeedItem; uid: string
           <button type="button" className={s.react} aria-expanded={open} onClick={toggleComments}>
             <MessageCircle size={18} aria-hidden="true" /><span>{count || ''}</span><span className="visually-hidden">{t.comments}</span>
           </button>
+          {shot && <ShareShotButton iconOnly className={s.react} shot={shot} />}
           {item.mine && <button type="button" className={s.react} onClick={remove} aria-label={t.delete}><Trash2 size={16} /></button>}
+        </footer>
+      )}
+      {item.kind === 'wrist' && shot && (
+        <footer className={s.cardFoot}>
+          <ShareShotButton className={s.react} shot={shot} />
         </footer>
       )}
       {open && (

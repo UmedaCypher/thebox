@@ -327,3 +327,106 @@ export async function drawPassportStory(i: PassportStoryInput): Promise<Blob> {
   storyFooter(ctx, i.username);
   return toBlob(canvas);
 }
+
+/* ---------- Photo partagée (1080 × 1350) : wrist shot de la Galerie ou photo d'un post ---------- */
+
+const S3 = defineStrings({ onWrist: 'Au poignet', by: 'Photo de' }, { onWrist: 'On the wrist', by: 'Photo by' });
+
+export interface ShotCardInput {
+  photo: string;
+  brand?: string | null;
+  model?: string | null;
+  /** Tour de poignet de l'auteur, en cm */
+  wristCm?: number | null;
+  username?: string | null;
+}
+
+/**
+ * La photo dans un écrin Arcora : passe-partout bordeaux, couture laiton, la montre en légende
+ * et la signature de l'app en pied, assez discrète pour être postée sur un forum ou un groupe.
+ */
+export async function drawShotCard(i: ShotCardInput): Promise<Blob> {
+  await ready();
+  const [img, icon] = await Promise.all([loadImage(i.photo), loadImage('/icons/icon-192x192.png')]);
+  if (!img) throw new Error('Photo indisponible.');
+  const canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d')!;
+  base(ctx);
+
+  // Photo, recadrée au format, coins arrondis, filet laiton
+  const px = 72, py = 72, pw = W - 144, ph = 1000, pr = 30;
+  ctx.save();
+  roundRect(ctx, px, py, pw, ph, pr);
+  ctx.clip();
+  drawCover(ctx, img, px, py, pw, ph);
+  // Léger voile en haut, pour lire le pseudo sur une photo claire
+  const veil = ctx.createLinearGradient(0, py, 0, py + 200);
+  veil.addColorStop(0, 'rgba(20,8,10,0.45)');
+  veil.addColorStop(1, 'rgba(20,8,10,0)');
+  ctx.fillStyle = veil;
+  ctx.fillRect(px, py, pw, 200);
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(194,160,114,0.55)';
+  ctx.lineWidth = 2;
+  roundRect(ctx, px, py, pw, ph, pr);
+  ctx.stroke();
+
+  // Auteur et tour de poignet, en haut de la photo
+  const hasWatch = Boolean(i.brand || i.model);
+  const who = [hasWatch && i.username ? `@${i.username}` : null, i.wristCm ? `${String(i.wristCm).replace('.', ',')} cm` : null].filter(Boolean).join(' · ');
+  if (who) {
+    ctx.textAlign = 'left';
+    ctx.font = `600 28px ${BODY}`;
+    ctx.fillStyle = '#fbf6ee';
+    ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 8;
+    ctx.fillText(who, px + 36, py + 60);
+    ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
+  }
+
+  // Légende : la marque en petites capitales laiton, le modèle en Bodoni
+  const ty = py + ph + 70;
+  const textW = W - 96 - 96 - 300; // la signature occupe la droite
+  ctx.textAlign = 'left';
+  // Sans montre associée (photo d'un post), la légende nomme l'auteur
+  const caption = hasWatch ? { label: i.brand ?? tr(S3).onWrist, title: i.model } : i.username ? { label: tr(S3).by, title: `@${i.username}` } : null;
+  if (caption) {
+    ctx.fillStyle = C.brass;
+    ctx.font = `700 24px ${BODY}`;
+    const label = caption.label.toUpperCase();
+    ctx.fillText(label.split('').join(' '), 96, ty);
+    const title = caption.title;
+    if (title) {
+      // Le modèle en entier : la taille baisse jusqu'à tenir sur une ligne, sinon deux lignes
+      ctx.fillStyle = C.text;
+      let size = 56;
+      ctx.font = `500 ${size}px ${DISPLAY}`;
+      while (size > 40 && ctx.measureText(title).width > textW) { size -= 2; ctx.font = `500 ${size}px ${DISPLAY}`; }
+      if (ctx.measureText(title).width <= textW) ctx.fillText(title, 96, ty + 62);
+      else wrapText(ctx, title, 96, ty + 56, textW, size + 4, 2);
+    }
+  }
+
+  // Signature de l'app, à droite : icône, nom, adresse
+  const fy = ty + 26;
+  ctx.textAlign = 'right';
+  ctx.fillStyle = C.text;
+  ctx.font = `500 40px ${DISPLAY}`;
+  const nameW = ctx.measureText('Arcora').width;
+  ctx.fillText('Arcora', W - 96, fy);
+  ctx.fillStyle = C.text3;
+  ctx.font = `500 22px ${BODY}`;
+  const urlW = ctx.measureText('arcorawatch.com').width;
+  ctx.fillText('arcorawatch.com', W - 96, fy + 34);
+  if (icon) {
+    const s = 64, ix = W - 96 - Math.max(nameW, urlW) - s - 18, iy = fy - 40;
+    ctx.save();
+    roundRect(ctx, ix, iy, s, s, 15);
+    ctx.clip();
+    ctx.drawImage(icon, ix, iy, s, s);
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(194,160,114,0.45)'; ctx.lineWidth = 1.5;
+    roundRect(ctx, ix, iy, s, s, 15); ctx.stroke();
+  }
+  return toBlob(canvas);
+}
