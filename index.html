@@ -20,12 +20,15 @@
     <script>
       // Applique le thème avant l'affichage pour éviter un flash.
       try {
-        var t = localStorage.getItem('thebox-theme');
+        // Le thème et les titres choisis ne s'appliquent qu'avec une session ouverte : déconnecté, le site garde son allure d'origine
+        var signedIn = false;
+        for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && /^sb-.*-auth-token$/.test(k)) { signedIn = true; break; } }
+        var t = signedIn ? localStorage.getItem('thebox-theme') : null;
         if (t === 'soie' || t === 'onyx') document.documentElement.setAttribute('data-theme', t);
         if (t === 'onyx') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#141414');
         // Titres modernes par défaut ; classiques (Bodoni) seulement si le membre les a choisis
         localStorage.removeItem('arcora-titles'); // ancien choix, remplacé par arcora-titles-v2
-        if (localStorage.getItem('arcora-titles-v2') === 'classique') document.documentElement.removeAttribute('data-titles');
+        if (signedIn && localStorage.getItem('arcora-titles-v2') === 'classique') document.documentElement.removeAttribute('data-titles');
       } catch (e) {}
     </script>
     <script>

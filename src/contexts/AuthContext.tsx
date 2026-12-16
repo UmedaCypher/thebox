@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabaseClient';
 import { fetchProfile, getMyReferrals, recordSignup } from '../lib/api';
 import { readRef, readSource } from '../lib/source';
 import type { Profile } from '../types';
+import { resetAppearance } from '../lib/appearance';
 
 interface AuthContextType {
   session: Session | null;
@@ -39,7 +40,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setSession(data.session);
       setLoading(false);
     });
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, next) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, next) => {
+      // Déconnexion (volontaire ou session expirée) : le site reprend son apparence d'origine
+      if (event === 'SIGNED_OUT') resetAppearance();
       setSession(next);
       setLoading(false);
     });

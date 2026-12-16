@@ -12,7 +12,8 @@ import { saveUiPrefs } from '../lib/uiPrefs';
 export function useUiPrefsSync(profile: Profile | null) {
   const done = useRef<string | null>(null);
   useEffect(() => {
-    if (!profile || done.current === profile.id) return;
+    if (!profile) { done.current = null; return; } // déconnecté : à la reconnexion, on reprend le profil
+    if (done.current === profile.id) return;
     done.current = profile.id;
     const localTheme = storedTheme();
     const localTitles = storedTitles();
