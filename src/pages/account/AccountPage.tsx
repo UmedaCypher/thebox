@@ -78,7 +78,7 @@ const S = defineStrings({
   titles: 'Titres',
   titlesClassic: 'Classiques',
   titlesModern: 'Modernes',
-  titlesHint: 'Classiques : Bodoni, à empattements · Modernes : sans empattements',
+  titlesHint: 'Modernes : sans empattements, plus lisibles · Classiques : Bodoni, à empattements',
   language: 'Langue',
   autoHint: '« Automatique » suit la langue de votre téléphone ou de votre ordinateur.',
   account: 'Compte',
@@ -163,7 +163,7 @@ const S = defineStrings({
   titles: 'Headings',
   titlesClassic: 'Classic',
   titlesModern: 'Modern',
-  titlesHint: 'Classic: Bodoni serif · Modern: sans serif',
+  titlesHint: 'Modern: sans serif, easier to read · Classic: Bodoni serif',
   language: 'Language',
   autoHint: '“Automatic” follows the language of your phone or computer.',
   account: 'Account',
@@ -433,7 +433,7 @@ export default function AccountPage() {
         </div>
         <div className={s.pref}>
           <p className={s.prefLabel}>{t.titles}</p>
-          <Segmented label={t.titles} value={titles} onChange={setTitles} options={[{ value: 'classique', label: t.titlesClassic }, { value: 'moderne', label: t.titlesModern }]} />
+          <Segmented label={t.titles} value={titles} onChange={setTitles} options={[{ value: 'moderne', label: t.titlesModern }, { value: 'classique', label: t.titlesClassic }]} />
           <p className={s.muted}>{t.titlesHint}</p>
         </div>
       </section>

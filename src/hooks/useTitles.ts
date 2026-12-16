@@ -2,7 +2,8 @@ import { useCallback, useState } from 'react';
 import { saveUiPrefs } from '../lib/uiPrefs';
 
 export type Titles = 'classique' | 'moderne';
-export const TITLES_KEY = 'arcora-titles';
+// Clé v2 : au passage aux titres modernes par défaut (déc. 2026), les anciens choix sont oubliés
+export const TITLES_KEY = 'arcora-titles-v2';
 
 export const isTitles = (v: unknown): v is Titles => v === 'classique' || v === 'moderne';
 
@@ -19,11 +20,11 @@ export function applyTitles(v: Titles) {
 }
 
 /**
- * Typographie des titres : « classique » (Bodoni, par défaut) ou « moderne » (la grotesque du texte).
+ * Typographie des titres : « moderne » (la grotesque du texte, par défaut, plus lisible) ou « classique » (Bodoni).
  * Appliquée avant l'affichage par le script d'index.html.
  */
 export function useTitles() {
-  const [titles, setTitlesState] = useState<Titles>(() => storedTitles() ?? 'classique');
+  const [titles, setTitlesState] = useState<Titles>(() => storedTitles() ?? 'moderne');
   const setTitles = useCallback((v: Titles) => {
     setTitlesState(v);
     applyTitles(v);

@@ -29,10 +29,14 @@ const frAlt = alternates.find((a) => a.lang === 'fr');
 const other = alternates.find((a) => a.lang !== lang);
 ---
 <!doctype html>
-<html lang={lang}>
+<html lang={lang} data-titles="moderne">
   <head>
     <meta charset="utf-8" />
     <!-- Mesure d'audience (Google Tag Manager), chargée seulement après consentement : /public/consent.js de l'app -->
+    <script is:inline>
+      // Même typographie de titres que l'app (choix mémorisé sur l'appareil)
+      try { if (localStorage.getItem('arcora-titles-v2') === 'classique') document.documentElement.removeAttribute('data-titles'); } catch (e) {}
+    </script>
     <script is:inline src="/consent.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>

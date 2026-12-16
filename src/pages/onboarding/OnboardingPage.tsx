@@ -364,7 +364,7 @@ export default function OnboardingPage() {
             <div className={s.field}>
               <span className={s.label}>{t.titles}</span>
               <Segmented label={t.titles} value={titles} onChange={setTitles}
-                options={[{ value: 'classique', label: t.titlesOptions.classique }, { value: 'moderne', label: t.titlesOptions.moderne }]} />
+                options={[{ value: 'moderne', label: t.titlesOptions.moderne }, { value: 'classique', label: t.titlesOptions.classique }]} />
               <span className={s.hint}>{t.themeHint}</span>
             </div>
             {/* Continuer enregistre aussi le choix (même par défaut) : il compte dans les statistiques d'apparence */}

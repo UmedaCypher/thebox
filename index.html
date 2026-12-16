@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" data-titles="moderne">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
@@ -23,7 +23,9 @@
         var t = localStorage.getItem('thebox-theme');
         if (t === 'soie' || t === 'onyx') document.documentElement.setAttribute('data-theme', t);
         if (t === 'onyx') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#141414');
-        if (localStorage.getItem('arcora-titles') === 'moderne') document.documentElement.setAttribute('data-titles', 'moderne');
+        // Titres modernes par défaut ; classiques (Bodoni) seulement si le membre les a choisis
+        localStorage.removeItem('arcora-titles'); // ancien choix, remplacé par arcora-titles-v2
+        if (localStorage.getItem('arcora-titles-v2') === 'classique') document.documentElement.removeAttribute('data-titles');
       } catch (e) {}
     </script>
     <script>
