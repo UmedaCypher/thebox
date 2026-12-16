@@ -330,7 +330,16 @@ export async function drawPassportStory(i: PassportStoryInput): Promise<Blob> {
 
 /* ---------- Photo partagée (1080 × 1350) : wrist shot de la Galerie ou photo d'un post ---------- */
 
-const S3 = defineStrings({ onWrist: 'Au poignet', by: 'Photo de' }, { onWrist: 'On the wrist', by: 'Photo by' });
+/** Teinte de la lumière de fond, d'après la charte : laiton, rubis ou lume. */
+export type ShotTone = 'laiton' | 'ruby' | 'lume';
+export const SHOT_TONES: ShotTone[] = ['laiton', 'ruby', 'lume'];
+const TONE: Record<ShotTone, { ink: string; glow: string; glow2: string }> = {
+  laiton: { ink: '#d4b688', glow: 'rgba(194,160,114,0.78)', glow2: 'rgba(238,111,134,0.16)' },
+  ruby: { ink: '#f28da0', glow: 'rgba(238,111,134,0.7)', glow2: 'rgba(194,160,114,0.18)' },
+  lume: { ink: '#c9e7a7', glow: 'rgba(201,231,167,0.58)', glow2: 'rgba(120,190,170,0.18)' },
+};
+
+const S3 = defineStrings({ onWrist: 'Au poignet' }, { onWrist: 'On the wrist' });
 
 export interface ShotCardInput {
   photo: string;
@@ -342,90 +351,105 @@ export interface ShotCardInput {
 }
 
 /**
- * La photo dans un écrin Arcora : passe-partout bordeaux, couture laiton, la montre en légende
- * et la signature de l'app en pied, assez discrète pour être postée sur un forum ou un groupe.
+ * La photo mise en page aux couleurs d'Arcora, prête pour un forum, un groupe ou une story :
+ * fond sombre éclairé d'une lumière laiton, rubis ou lume, pseudo et tour de poignet sur la photo,
+ * la montre en légende et la signature discrète de l'app. Typographie sans empattement, lisible en petit.
  */
-export async function drawShotCard(i: ShotCardInput): Promise<Blob> {
+export async function drawShotCard(i: ShotCardInput, tone: ShotTone = 'laiton'): Promise<Blob> {
   await ready();
   const [img, icon] = await Promise.all([loadImage(i.photo), loadImage('/icons/icon-192x192.png')]);
   if (!img) throw new Error('Photo indisponible.');
+  const k = TONE[tone];
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d')!;
-  base(ctx);
 
-  // Photo, recadrée au format, coins arrondis, filet laiton
-  const px = 72, py = 72, pw = W - 144, ph = 1000, pr = 30;
+  // Fond : noir chaud, une grande lumière colorée qui monte du bas, une seconde plus discrète en haut
+  ctx.fillStyle = '#130a0c';
+  ctx.fillRect(0, 0, W, H);
+  const glow = (x: number, y: number, r: number, color: string) => {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, color);
+    g.addColorStop(1, 'rgba(19,10,12,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+  };
+  glow(W * 0.22, H * 1.02, 1000, k.glow);
+  glow(W * 1.0, H * 0.05, 700, k.glow2);
+
+  // Photo : coins arrondis, ombre portée pour la profondeur, filet clair
+  const px = 64, py = 64, pw = W - 128, ph = 1010, pr = 36;
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 60; ctx.shadowOffsetY = 24;
+  roundRect(ctx, px, py, pw, ph, pr);
+  ctx.fillStyle = '#000';
+  ctx.fill();
+  ctx.restore();
   ctx.save();
   roundRect(ctx, px, py, pw, ph, pr);
   ctx.clip();
   drawCover(ctx, img, px, py, pw, ph);
-  // Léger voile en haut, pour lire le pseudo sur une photo claire
-  const veil = ctx.createLinearGradient(0, py, 0, py + 200);
-  veil.addColorStop(0, 'rgba(20,8,10,0.45)');
-  veil.addColorStop(1, 'rgba(20,8,10,0)');
-  ctx.fillStyle = veil;
-  ctx.fillRect(px, py, pw, 200);
   ctx.restore();
-  ctx.strokeStyle = 'rgba(194,160,114,0.55)';
+  ctx.strokeStyle = 'rgba(255,255,255,0.14)';
   ctx.lineWidth = 2;
   roundRect(ctx, px, py, pw, ph, pr);
   ctx.stroke();
 
-  // Auteur et tour de poignet, en haut de la photo
-  const hasWatch = Boolean(i.brand || i.model);
-  const who = [hasWatch && i.username ? `@${i.username}` : null, i.wristCm ? `${String(i.wristCm).replace('.', ',')} cm` : null].filter(Boolean).join(' · ');
+  // Pseudo et tour de poignet : pastille sombre en haut à gauche de la photo
+  const who = [i.username ? `@${i.username}` : null, i.wristCm ? `${String(i.wristCm).replace('.', ',')} cm` : null].filter(Boolean).join('  ·  ');
   if (who) {
-    ctx.textAlign = 'left';
-    ctx.font = `600 28px ${BODY}`;
+    ctx.font = `600 27px ${BODY}`;
+    const tw = ctx.measureText(who).width;
+    const bx = px + 28, by = py + 28, bh = 54;
+    ctx.fillStyle = 'rgba(12,6,8,0.55)';
+    roundRect(ctx, bx, by, tw + 44, bh, bh / 2);
+    ctx.fill();
     ctx.fillStyle = '#fbf6ee';
-    ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 8;
-    ctx.fillText(who, px + 36, py + 60);
-    ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
+    ctx.textAlign = 'left';
+    ctx.fillText(who, bx + 22, by + 36);
   }
 
-  // Légende : la marque en petites capitales laiton, le modèle en Bodoni
-  const ty = py + ph + 70;
+  // Légende : la marque en petites capitales de la teinte, le modèle en grand
+  const ty = py + ph + 86;
   const textW = W - 96 - 96 - 300; // la signature occupe la droite
   ctx.textAlign = 'left';
-  // Sans montre associée (photo d'un post), la légende nomme l'auteur
-  const caption = hasWatch ? { label: i.brand ?? tr(S3).onWrist, title: i.model } : i.username ? { label: tr(S3).by, title: `@${i.username}` } : null;
-  if (caption) {
-    ctx.fillStyle = C.brass;
+  if (i.brand || i.model) {
+    ctx.fillStyle = k.ink;
     ctx.font = `700 24px ${BODY}`;
-    const label = caption.label.toUpperCase();
-    ctx.fillText(label.split('').join(' '), 96, ty);
-    const title = caption.title;
-    if (title) {
+    const label = (i.brand ?? tr(S3).onWrist).toUpperCase();
+    try { (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = '4px'; } catch { /* navigateur ancien */ }
+    ctx.fillText(label, 96, ty);
+    try { (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = '0px'; } catch { /* idem */ }
+    if (i.model) {
       // Le modèle en entier : la taille baisse jusqu'à tenir sur une ligne, sinon deux lignes
-      ctx.fillStyle = C.text;
-      let size = 56;
-      ctx.font = `500 ${size}px ${DISPLAY}`;
-      while (size > 40 && ctx.measureText(title).width > textW) { size -= 2; ctx.font = `500 ${size}px ${DISPLAY}`; }
-      if (ctx.measureText(title).width <= textW) ctx.fillText(title, 96, ty + 62);
-      else wrapText(ctx, title, 96, ty + 56, textW, size + 4, 2);
+      ctx.fillStyle = '#fbf6ee';
+      let size = 54;
+      ctx.font = `600 ${size}px ${BODY}`;
+      while (size > 38 && ctx.measureText(i.model).width > textW) { size -= 2; ctx.font = `600 ${size}px ${BODY}`; }
+      if (ctx.measureText(i.model).width <= textW) ctx.fillText(i.model, 96, ty + 60);
+      else wrapText(ctx, i.model, 96, ty + 54, textW, size + 6, 2);
     }
   }
 
   // Signature de l'app, à droite : icône, nom, adresse
-  const fy = ty + 26;
+  const fy = ty + 22;
   ctx.textAlign = 'right';
-  ctx.fillStyle = C.text;
-  ctx.font = `500 40px ${DISPLAY}`;
+  ctx.fillStyle = '#fbf6ee';
+  ctx.font = `700 34px ${BODY}`;
   const nameW = ctx.measureText('Arcora').width;
   ctx.fillText('Arcora', W - 96, fy);
-  ctx.fillStyle = C.text3;
-  ctx.font = `500 22px ${BODY}`;
+  ctx.fillStyle = 'rgba(251,246,238,0.6)';
+  ctx.font = `500 21px ${BODY}`;
   const urlW = ctx.measureText('arcorawatch.com').width;
-  ctx.fillText('arcorawatch.com', W - 96, fy + 34);
+  ctx.fillText('arcorawatch.com', W - 96, fy + 32);
   if (icon) {
-    const s = 64, ix = W - 96 - Math.max(nameW, urlW) - s - 18, iy = fy - 40;
+    const s = 62, ix = W - 96 - Math.max(nameW, urlW) - s - 18, iy = fy - 38;
     ctx.save();
     roundRect(ctx, ix, iy, s, s, 15);
     ctx.clip();
     ctx.drawImage(icon, ix, iy, s, s);
     ctx.restore();
-    ctx.strokeStyle = 'rgba(194,160,114,0.45)'; ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 1.5;
     roundRect(ctx, ix, iy, s, s, 15); ctx.stroke();
   }
   return toBlob(canvas);
