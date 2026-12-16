@@ -132,6 +132,15 @@
 .viewerCard { position: relative; width: min(100%, 520px); max-height: calc(100dvh - 32px); border-radius: var(--r-xl); overflow: hidden; box-shadow: var(--shadow-lg); }
 .viewerImg { display: block; width: 100%; max-height: calc(100dvh - 32px); object-fit: cover; aspect-ratio: 4 / 5; }
 .viewerClose { position: absolute; top: 10px; right: 10px; color: #fff; background: rgba(20, 8, 10, 0.45); }
+/* Partager : même pastille que Fermer, juste à sa gauche */
+.viewerShare {
+  position: absolute; top: 10px; right: 62px; width: 44px; height: 44px; display: grid; place-items: center;
+  border-radius: var(--r-pill); color: #fff; background: rgba(20, 8, 10, 0.45);
+  transition: background-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.viewerShare:hover { background: rgba(20, 8, 10, 0.65); }
+.viewerShare:active:not(:disabled) { transform: scale(0.94); }
+.viewerShare:disabled { opacity: 0.6; }
 .viewerTop {
   position: absolute; top: 14px; left: 12px; padding: 4px 10px; border-radius: var(--r-pill); font-size: var(--fs-xs); font-weight: 700; color: #fbf6ee;
   background: rgba(20, 8, 10, 0.45); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
