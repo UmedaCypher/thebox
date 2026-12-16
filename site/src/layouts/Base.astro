@@ -35,7 +35,7 @@ const other = alternates.find((a) => a.lang !== lang);
     <!-- Mesure d'audience (Google Tag Manager), chargée seulement après consentement : /public/consent.js de l'app -->
     <script is:inline>
       // Même typographie de titres que l'app (choix mémorisé sur l'appareil)
-      try { if (localStorage.getItem('arcora-titles') === 'classique') document.documentElement.removeAttribute('data-titles'); } catch (e) {}
+      try { if (localStorage.getItem('arcora-titles-v2') === 'classique') document.documentElement.removeAttribute('data-titles'); } catch (e) {}
     </script>
     <script is:inline src="/consent.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />

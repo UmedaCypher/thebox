@@ -24,7 +24,8 @@
         if (t === 'soie' || t === 'onyx') document.documentElement.setAttribute('data-theme', t);
         if (t === 'onyx') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#141414');
         // Titres modernes par défaut ; classiques (Bodoni) seulement si le membre les a choisis
-        if (localStorage.getItem('arcora-titles') === 'classique') document.documentElement.removeAttribute('data-titles');
+        localStorage.removeItem('arcora-titles'); // ancien choix, remplacé par arcora-titles-v2
+        if (localStorage.getItem('arcora-titles-v2') === 'classique') document.documentElement.removeAttribute('data-titles');
       } catch (e) {}
     </script>
     <script>
