@@ -1,6 +1,6 @@
 ---
-title: "Tous les combien faut-il réviser une montre automatique ?"
-description: "Révision complète, contrôle d'étanchéité, pile : à quelle fréquence entretenir une montre mécanique ou à quartz, et les signes qui doivent vous alerter."
+title: "Tous les combien réviser sa montre ? Intervalles par marque"
+description: "Tous les 5 à 10 ans pour la plupart des montres mécaniques : intervalles par marque (Rolex, Omega, Tudor…), contrôle d'étanchéité et signes d'alerte."
 lang: fr
 translationKey: watch-service-interval
 category: Entretien

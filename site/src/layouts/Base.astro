@@ -103,6 +103,11 @@ const other = alternates.find((a) => a.lang !== lang);
           <a href="/premium">{t.premium}</a>
           <a href="/faq">{t.faq}</a>
         </nav>
+        <nav aria-label={lang === 'fr' ? 'Outils gratuits' : 'Free tools'}>
+          <p class="foot-title">{lang === 'fr' ? 'Outils gratuits' : 'Free tools'}</p>
+          <a href={lang === 'fr' ? '/outils/timegrapher/' : '/en/tools/timegrapher/'}>{lang === 'fr' ? 'Timegrapher en ligne' : 'Online timegrapher'}</a>
+          <a href={lang === 'fr' ? '/outils/taille-montre-poignet/' : '/en/tools/watch-size-calculator/'}>{lang === 'fr' ? 'Taille de montre' : 'Watch size calculator'}</a>
+        </nav>
         <nav aria-label={t.magazine}>
           <p class="foot-title">{t.magazine}</p>
           <a href={magazinePath(lang)}>{t.allArticles}</a>

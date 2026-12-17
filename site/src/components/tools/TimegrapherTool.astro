@@ -1,0 +1,353 @@
+---
+// Timegrapher en ligne : le même moteur que l'app (src/lib/timegrapher.ts), utilisable sans compte.
+// La mesure reste dans le navigateur : rien n'est envoyé. Pour l'enregistrer sur une montre, il faut un compte.
+import Base from '../../layouts/Base.astro';
+import { SITE, magazinePath, type Lang } from '../../lib/i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const fr = lang === 'fr';
+const path = fr ? '/outils/timegrapher/' : '/en/tools/timegrapher/';
+const alternates = [{ lang: 'fr' as const, path: '/outils/timegrapher/' }, { lang: 'en' as const, path: '/en/tools/timegrapher/' }];
+const mag = magazinePath(lang);
+const articles = fr
+  ? { read: `${mag}timegrapher-lire-mesure-montre/`, accuracy: `${mag}precision-montre-mecanique/`, service: `${mag}reviser-montre-automatique/` }
+  : { read: `${mag}how-to-read-timegrapher/`, accuracy: `${mag}mechanical-watch-accuracy/`, service: `${mag}automatic-watch-service-interval/` };
+
+const t = fr ? {
+  title: 'Timegrapher en ligne gratuit : mesurez votre montre au téléphone',
+  description: 'Mesurez la marche (secondes par jour) et le défaut de repère de votre montre mécanique avec le micro de votre téléphone. Gratuit, sans application, en 30 secondes.',
+  eyebrow: 'Outil gratuit',
+  h1: 'Timegrapher en ligne, avec le micro de votre téléphone',
+  lede: 'Posez votre montre mécanique contre le téléphone : en 30 secondes, vous savez combien elle avance ou retarde par jour, et si son tic-tac est régulier. Gratuit, sans application à installer.',
+  bph: 'Cadence', auto: 'Reconnaissance automatique', bphUnit: 'alt/h',
+  start: 'Lancer la mesure (30 s)', stop: 'Arrêter', again: 'Refaire une mesure',
+  listening: 'Écoute…', analysing: 'Analyse…', ready: 'Prêt : posez la montre contre le micro.',
+  rate: 'Marche', perDay: 's/j', beatError: 'Défaut de repère', beatRate: 'Cadence', quality: 'Qualité du signal',
+  verdict: { chrono: 'Dans les tolérances chronomètre (−4 / +6 s par jour)', good: 'Bonne marche pour une montre mécanique', fair: 'Marche correcte, à surveiller', check: 'Écart important : à faire contrôler par un horloger' },
+  beVerdict: { good: 'Tic-tac très régulier', ok: 'Régularité acceptable', bad: 'Tic-tac irrégulier : un réglage peut être utile' },
+  failed: 'Le tic-tac n’a pas été reconnu. Rapprochez la montre du micro, dans une pièce plus calme, et réessayez.',
+  micDenied: 'Le micro n’est pas accessible. Autorisez-le pour arcorawatch.com dans les réglages du navigateur, puis réessayez.',
+  unsupported: 'Ce navigateur ne permet pas l’enregistrement nécessaire. Essayez Chrome, Edge ou Safari récent.',
+  lowQuality: 'Signal faible : la mesure est indicative. Refaites-la au calme si l’écart vous surprend.',
+  privacy: 'Le son reste sur votre appareil : rien n’est enregistré ni envoyé.',
+  saveTitle: 'Gardez cette mesure sur la fiche de votre montre',
+  saveText: 'Avec un compte Arcora gratuit, enregistrez chaque mesure, comparez les positions et suivez la précision de votre montre dans le temps, pour savoir quand la faire réviser.',
+  saveSignup: 'Créer mon compte gratuit', saveMember: 'Enregistrer dans mon écrin',
+  tipsTitle: 'Pour une bonne mesure',
+  tips: [
+    'Une pièce silencieuse, le téléphone posé sur une surface souple (une serviette pliée).',
+    'Montre remontée, posée contre le micro du téléphone, souvent en bas, près du port de charge.',
+    'Ne touchez à rien pendant les 30 secondes de mesure.',
+    'Mesurez dans plusieurs positions (cadran en haut, couronne en bas…) : la marche change selon la position.',
+  ],
+} : {
+  title: 'Free online timegrapher: measure your watch with your phone',
+  description: 'Measure your mechanical watch’s rate (seconds per day) and beat error with your phone’s microphone. Free, no app to install, in 30 seconds.',
+  eyebrow: 'Free tool',
+  h1: 'Online timegrapher, using your phone’s microphone',
+  lede: 'Hold your mechanical watch against your phone: in 30 seconds you’ll know how many seconds a day it gains or loses, and whether its tick-tock is even. Free, no app to install.',
+  bph: 'Beat rate', auto: 'Automatic detection', bphUnit: 'bph',
+  start: 'Start measuring (30 s)', stop: 'Stop', again: 'Measure again',
+  listening: 'Listening…', analysing: 'Analysing…', ready: 'Ready: hold the watch against the microphone.',
+  rate: 'Rate', perDay: 's/d', beatError: 'Beat error', beatRate: 'Beat rate', quality: 'Signal quality',
+  verdict: { chrono: 'Within chronometer tolerances (−4 / +6 s a day)', good: 'Good rate for a mechanical watch', fair: 'Fair rate, keep an eye on it', check: 'Large deviation: have a watchmaker check it' },
+  beVerdict: { good: 'Very even tick-tock', ok: 'Acceptable evenness', bad: 'Uneven tick-tock: an adjustment may help' },
+  failed: 'The ticking wasn’t recognised. Bring the watch closer to the microphone, in a quieter room, and try again.',
+  micDenied: 'The microphone is not accessible. Allow it for arcorawatch.com in your browser settings, then try again.',
+  unsupported: 'This browser can’t make the recording needed. Try a recent Chrome, Edge or Safari.',
+  lowQuality: 'Weak signal: the result is indicative. Measure again somewhere quiet if the deviation surprises you.',
+  privacy: 'The sound stays on your device: nothing is recorded or sent.',
+  saveTitle: 'Keep this measurement on your watch’s page',
+  saveText: 'With a free Arcora account, save every measurement, compare positions and follow your watch’s accuracy over time, so you know when it needs a service.',
+  saveSignup: 'Create my free account', saveMember: 'Save it in my collection',
+  tipsTitle: 'For a good measurement',
+  tips: [
+    'A quiet room, phone lying on something soft (a folded towel).',
+    'Watch wound, held against the phone’s microphone, often at the bottom near the charging port.',
+    'Don’t touch anything during the 30 seconds of measurement.',
+    'Measure in several positions (dial up, crown down…): the rate changes with position.',
+  ],
+};
+
+const faq = fr ? [
+  ['Qu’est-ce qu’un timegrapher ?', 'C’est l’appareil qu’utilisent les horlogers pour écouter le tic-tac d’une montre mécanique. Il en déduit la marche (combien de secondes la montre avance ou retarde par jour), le défaut de repère (l’écart entre le tic et le tac) et, avec un micro de contact, l’amplitude du balancier.'],
+  ['Un timegrapher sur téléphone est-il fiable ?', 'Pour la marche et le défaut de repère, oui, à condition de mesurer au calme, montre contre le micro. La mesure est moins fine qu’un appareil d’atelier et sensible au bruit ambiant, mais elle suffit pour suivre une montre et comparer les positions. L’indicateur de qualité du signal dit quand refaire la mesure.'],
+  ['Quelle marche est normale pour une montre automatique ?', 'Une montre mécanique de bonne facture tient le plus souvent entre −10 et +15 secondes par jour. Un chronomètre certifié COSC doit rester entre −4 et +6 secondes par jour. Au-delà de 30 secondes d’écart, faites-la contrôler.'],
+  ['Pourquoi l’amplitude n’est-elle pas mesurée ?', 'Pour calculer l’amplitude, il faut l’angle de levée du calibre et un micro de contact qui distingue finement chaque bruit de l’échappement. Un micro de téléphone, qui capte le son à travers l’air, n’est pas assez précis pour ça.'],
+  ['Faut-il installer une application ?', 'Non. La mesure fonctionne dans le navigateur, sur iPhone comme sur Android ou sur ordinateur (Chrome, Edge ou Safari récent). Autorisez simplement l’accès au micro. Le son n’est ni enregistré ni envoyé.'],
+  ['Quelle cadence choisir ?', 'Laissez la reconnaissance automatique : elle reconnaît les cadences courantes, de 18 000 à 36 000 alternances par heure. Choisissez la cadence à la main seulement si vous la connaissez et que la mesure échoue.'],
+] : [
+  ['What is a timegrapher?', 'It’s the device watchmakers use to listen to a mechanical watch’s tick-tock. It works out the rate (how many seconds a day the watch gains or loses), the beat error (the gap between tick and tock) and, with a contact microphone, the balance amplitude.'],
+  ['Is a phone timegrapher accurate?', 'For rate and beat error, yes, as long as you measure somewhere quiet with the watch against the microphone. It’s less precise than a workshop machine and sensitive to background noise, but it’s enough to follow a watch and compare positions. The signal-quality indicator tells you when to measure again.'],
+  ['What rate is normal for an automatic watch?', 'A well-made mechanical watch usually runs between −10 and +15 seconds a day. A COSC-certified chronometer must stay between −4 and +6 seconds a day. Beyond 30 seconds a day, have it checked.'],
+  ['Why isn’t amplitude measured?', 'Amplitude needs the calibre’s lift angle and a contact microphone that can tell each escapement sound apart. A phone microphone, picking up sound through the air, isn’t precise enough for that.'],
+  ['Do I need to install an app?', 'No. It works in the browser, on iPhone, Android or a computer (recent Chrome, Edge or Safari). Just allow microphone access. The sound is never recorded or sent.'],
+  ['Which beat rate should I choose?', 'Leave it on automatic detection: it recognises common beat rates from 18,000 to 36,000 vibrations per hour. Only pick one by hand if you know it and the measurement fails.'],
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org', '@type': 'WebApplication', name: fr ? 'Timegrapher en ligne Arcora' : 'Arcora online timegrapher',
+    url: SITE + path, description: t.description, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Web, iOS, Android',
+    inLanguage: lang, offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+    publisher: { '@type': 'Organization', name: 'Arcora', url: SITE },
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+  {
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Arcora', item: SITE + '/' },
+      { '@type': 'ListItem', position: 2, name: 'Timegrapher', item: SITE + path },
+    ],
+  },
+];
+const bphs = [18000, 19800, 21600, 25200, 28800, 36000];
+const nf = new Intl.NumberFormat(fr ? 'fr-FR' : 'en-US');
+---
+<Base lang={lang} title={t.title} description={t.description} path={path} alternates={alternates} jsonLd={jsonLd}>
+  <section class="wrap mag-hero tool-hero">
+    <nav class="crumbs" aria-label={fr ? 'Fil d’Ariane' : 'Breadcrumb'}><a href="/">Arcora</a> › {fr ? 'Outils' : 'Tools'} › Timegrapher</nav>
+    <p class="eyebrow">{t.eyebrow}</p>
+    <h1>{t.h1}</h1>
+    <p>{t.lede}</p>
+  </section>
+
+  <section class="wrap">
+    <div class="tg" data-tg data-strings={JSON.stringify(t)}>
+      <div class="tg-controls">
+        <label class="tg-field">
+          <span>{t.bph}</span>
+          <select data-bph>
+            <option value="auto">{t.auto}</option>
+            {bphs.map((b) => <option value={b}>{nf.format(b)} {t.bphUnit}</option>)}
+          </select>
+        </label>
+      </div>
+      <div class="tg-stage">
+        <canvas class="tg-wave" data-wave aria-hidden="true"></canvas>
+        <p class="tg-status" data-status aria-live="polite">{t.ready}</p>
+      </div>
+      <button type="button" class="btn tg-go" data-go>{t.start}</button>
+
+      <div class="tg-result" data-result hidden>
+        <div class="tg-stats">
+          <div class="tg-stat tg-main"><span>{t.rate}</span><strong data-rate>–</strong></div>
+          <div class="tg-stat"><span>{t.beatError}</span><strong data-be>–</strong></div>
+          <div class="tg-stat"><span>{t.beatRate}</span><strong data-bphout>–</strong></div>
+          <div class="tg-stat"><span>{t.quality}</span><strong data-quality>–</strong></div>
+        </div>
+        <p class="tg-verdict" data-verdict></p>
+        <p class="tg-note" data-low hidden>{t.lowQuality}</p>
+      </div>
+      <p class="tg-error" data-error role="alert" hidden></p>
+      <p class="tg-privacy">{t.privacy}</p>
+    </div>
+
+    <div class="cta tool-cta" data-save hidden>
+      <h2>{t.saveTitle}</h2>
+      <p>{t.saveText}</p>
+      <a class="btn" data-liquid data-save-link href={`/signup?src=outil-timegrapher-${lang}`}>{t.saveSignup}</a>
+    </div>
+  </section>
+
+  <article class="article tool-article">
+    <div class="prose">
+      <h2>{t.tipsTitle}</h2>
+      <ul>{t.tips.map((tip) => <li>{tip}</li>)}</ul>
+
+      {fr ? (
+        <>
+          <h2>Comment lire le résultat</h2>
+          <p><strong>La marche</strong> indique combien de secondes votre montre avance (+) ou retarde (−) par jour. C’est le chiffre qui compte au quotidien.</p>
+          <table>
+            <thead><tr><th>Marche</th><th>Ce que ça veut dire</th></tr></thead>
+            <tbody>
+              <tr><td>−4 à +6 s/j</td><td>Tolérances d’un chronomètre certifié COSC</td></tr>
+              <tr><td>±15 s/j</td><td>Bonne marche pour une montre mécanique</td></tr>
+              <tr><td>±30 s/j</td><td>Correct, à surveiller</td></tr>
+              <tr><td>Au-delà</td><td>À faire contrôler : magnétisme, choc ou révision à prévoir</td></tr>
+            </tbody>
+          </table>
+          <p><strong>Le défaut de repère</strong> mesure l’écart entre le tic et le tac, en millisecondes. Sous 0,5 ms, c’est très bon ; jusqu’à environ 1 ms, c’est acceptable sur une montre de tous les jours ; au-delà, un horloger peut le régler.</p>
+          <p>Pour aller plus loin : <a href={articles.read}>comment lire un timegrapher</a> et <a href={articles.accuracy}>ce qui fait varier la précision d’une montre mécanique</a>.</p>
+
+          <h2>Les cadences courantes</h2>
+          <table>
+            <thead><tr><th>Cadence</th><th>Fréquence</th><th>Exemples de calibres</th></tr></thead>
+            <tbody>
+              <tr><td>18 000 alt/h</td><td>2,5 Hz</td><td>Montres anciennes</td></tr>
+              <tr><td>21 600 alt/h</td><td>3 Hz</td><td>Seiko NH35, nombreux calibres vintage</td></tr>
+              <tr><td>28 800 alt/h</td><td>4 Hz</td><td>ETA 2824, Sellita SW200, la majorité des montres modernes</td></tr>
+              <tr><td>36 000 alt/h</td><td>5 Hz</td><td>Zenith El Primero, Grand Seiko Hi-Beat</td></tr>
+            </tbody>
+          </table>
+
+          <h2>Ce que la mesure ne dit pas</h2>
+          <p>Ce timegrapher logiciel mesure la marche et le défaut de repère, pas l’amplitude du balancier : il faudrait un micro de contact. Une marche qui dérive d’un coup, un défaut de repère qui grimpe ou une réserve de marche qui baisse sont des signes qu’il est temps de <a href={articles.service}>faire réviser la montre</a>.</p>
+        </>
+      ) : (
+        <>
+          <h2>How to read the result</h2>
+          <p><strong>Rate</strong> tells you how many seconds your watch gains (+) or loses (−) a day. It’s the figure that matters day to day.</p>
+          <table>
+            <thead><tr><th>Rate</th><th>What it means</th></tr></thead>
+            <tbody>
+              <tr><td>−4 to +6 s/d</td><td>COSC-certified chronometer tolerances</td></tr>
+              <tr><td>±15 s/d</td><td>Good rate for a mechanical watch</td></tr>
+              <tr><td>±30 s/d</td><td>Fair, keep an eye on it</td></tr>
+              <tr><td>Beyond</td><td>Have it checked: magnetism, a knock or a service due</td></tr>
+            </tbody>
+          </table>
+          <p><strong>Beat error</strong> measures the gap between tick and tock, in milliseconds. Under 0.5 ms is very good; up to about 1 ms is acceptable on an everyday watch; beyond that, a watchmaker can adjust it.</p>
+          <p>Go further: <a href={articles.read}>how to read a timegrapher</a> and <a href={articles.accuracy}>what affects a mechanical watch’s accuracy</a>.</p>
+
+          <h2>Common beat rates</h2>
+          <table>
+            <thead><tr><th>Beat rate</th><th>Frequency</th><th>Example calibres</th></tr></thead>
+            <tbody>
+              <tr><td>18,000 bph</td><td>2.5 Hz</td><td>Older watches</td></tr>
+              <tr><td>21,600 bph</td><td>3 Hz</td><td>Seiko NH35, many vintage calibres</td></tr>
+              <tr><td>28,800 bph</td><td>4 Hz</td><td>ETA 2824, Sellita SW200, most modern watches</td></tr>
+              <tr><td>36,000 bph</td><td>5 Hz</td><td>Zenith El Primero, Grand Seiko Hi-Beat</td></tr>
+            </tbody>
+          </table>
+
+          <h2>What the measurement doesn’t tell you</h2>
+          <p>This software timegrapher measures rate and beat error, not balance amplitude: that would need a contact microphone. A rate that suddenly drifts, a rising beat error or a shrinking power reserve are signs it’s time to <a href={articles.service}>have the watch serviced</a>.</p>
+        </>
+      )}
+
+      <h2>{fr ? 'Questions fréquentes' : 'Frequently asked questions'}</h2>
+      {faq.map(([q, a]) => (<><h3>{q}</h3><p>{a}</p></>))}
+    </div>
+  </article>
+
+  <aside class="wrap">
+    <div class="cta">
+      <h2>{fr ? 'Suivez la précision de toute votre collection' : 'Follow the accuracy of your whole collection'}</h2>
+      <p>{fr ? 'Arcora catalogue vos montres, note ce que vous portez et garde l’historique de leurs mesures et de leur entretien. Gratuit jusqu’à 6 montres.' : 'Arcora catalogues your watches, logs what you wear and keeps the history of their measurements and servicing. Free for up to 6 watches.'}</p>
+      <a class="btn" data-liquid href={`/signup?src=outil-timegrapher-${lang}`}>{fr ? 'Créer mon écrin' : 'Create my collection'}</a>
+    </div>
+  </aside>
+</Base>
+
+<style>
+  /* Les blocs en display flex/grid doivent rester cachés tant que l'attribut hidden est posé */
+  [hidden] { display: none !important; }
+  .tool-hero .crumbs { font-size: var(--fs-sm); color: var(--text-3); margin: 0 0 20px; }
+  .tool-hero .crumbs a { color: var(--text-2); text-decoration: none; }
+  .tg {
+    max-width: calc(var(--read-max) - 2 * var(--gutter)); margin: 0 auto; padding: var(--sp-5);
+    display: flex; flex-direction: column; gap: var(--sp-4);
+    border-radius: var(--r-xl); border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow);
+    background:
+      radial-gradient(90% 70% at 50% 0%, color-mix(in srgb, var(--lume) 14%, transparent), transparent 70%),
+      var(--glass-bg);
+  }
+  .tg-field { display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-sm); color: var(--text-2); }
+  .tg-field select {
+    min-height: 44px; padding: 0 12px; border-radius: var(--r-md); border: 1px solid var(--line-strong);
+    background: var(--surface); color: var(--text); font: inherit; font-size: var(--fs-md);
+  }
+  .tg-stage { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .tg-wave { width: 100%; height: 96px; color: var(--lume); border-radius: var(--r-md); background: rgba(0, 0, 0, 0.22); }
+  .tg-status { margin: 0; font-size: var(--fs-sm); color: var(--text-2); font-variant-numeric: tabular-nums; }
+  .tg-go { width: 100%; min-height: 52px; font-size: 1.05rem; }
+  .tg-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .tg-stat { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: var(--r-md); background: rgba(0, 0, 0, 0.2); border: 1px solid var(--line); }
+  .tg-stat span { font-size: 0.8rem; color: var(--text-3); }
+  .tg-stat strong { font-size: 1.35rem; font-weight: 650; font-variant-numeric: tabular-nums; color: var(--text); }
+  .tg-main { grid-column: 1 / -1; }
+  .tg-main strong { font-size: 2.4rem; color: var(--lume); }
+  .tg-verdict { margin: 4px 0 0; font-weight: 600; }
+  .tg-note, .tg-privacy { margin: 0; font-size: var(--fs-sm); color: var(--text-3); }
+  .tg-error { margin: 0; padding: 10px 14px; border-radius: var(--r-md); background: color-mix(in srgb, var(--ruby) 16%, transparent); color: var(--text); font-size: var(--fs-sm); }
+  .tool-cta { margin-top: 24px; }
+  .tool-article { padding-top: 8px; }
+</style>
+
+<script>
+  import { analyze } from '../../../../src/lib/timegrapher';
+  import { startRecording, type Recording } from '../../../../src/lib/recorder';
+
+  const DURATION = 30;
+  const root = document.querySelector<HTMLElement>('[data-tg]');
+  if (root) {
+    const t = JSON.parse(root.dataset.strings!);
+    const fr = document.documentElement.lang.startsWith('fr');
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const go = $<HTMLButtonElement>('[data-go]'), status = $('[data-status]'), canvas = $<HTMLCanvasElement>('[data-wave]'), stage = $('.tg-stage');
+    const result = $('[data-result]'), error = $('[data-error]'), low = $('[data-low]');
+    const save = document.querySelector<HTMLElement>('[data-save]');
+    const bphSel = $<HTMLSelectElement>('[data-bph]');
+    const num = (n: number, d = 1) => n.toLocaleString(fr ? 'fr-FR' : 'en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+    const signed = (n: number) => (n > 0 ? '+' : n < 0 ? '−' : '') + num(Math.abs(n));
+    let rec: Recording | null = null, timer = 0, frame = 0, left = DURATION;
+
+    // Membre connecté (session ouverte sur l'appareil) : enregistrer la mesure dans l'app
+    const signedIn = (() => { try { for (let i = 0; i < localStorage.length; i++) if (/^sb-.*-auth-token$/.test(localStorage.key(i) ?? '')) return true; } catch { /* stockage indisponible */ } return false; })();
+    if (signedIn && save) {
+      const a = save.querySelector<HTMLAnchorElement>('[data-save-link]')!;
+      a.href = '/timegrapher'; a.textContent = t.saveMember;
+    }
+
+    const showError = (msg: string) => { error.textContent = msg; error.hidden = false; };
+    const draw = () => {
+      if (rec) {
+        const g = canvas.getContext('2d')!;
+        const w = canvas.width = canvas.clientWidth * devicePixelRatio, h = canvas.height = canvas.clientHeight * devicePixelRatio;
+        const data = rec.tail(9600);
+        g.clearRect(0, 0, w, h);
+        g.strokeStyle = getComputedStyle(canvas).color; g.lineWidth = devicePixelRatio * 1.2;
+        g.beginPath();
+        let peak = 0.02; for (let i = 0; i < data.length; i++) peak = Math.max(peak, Math.abs(data[i]));
+        for (let i = 0; i < data.length; i += 4) { const x = (i / data.length) * w, y = h / 2 - (data[i] / peak) * (h / 2.2); if (i) g.lineTo(x, y); else g.moveTo(x, y); }
+        g.stroke();
+      }
+      frame = requestAnimationFrame(draw);
+    };
+
+    const finish = async () => {
+      window.clearInterval(timer); cancelAnimationFrame(frame);
+      const r = rec; rec = null;
+      if (!r) return;
+      go.disabled = true; status.textContent = t.analysing;
+      const { samples, sampleRate } = await r.stop();
+      await new Promise((res) => setTimeout(res, 30));
+      const out = analyze(samples, sampleRate, bphSel.value === 'auto' ? null : Number(bphSel.value));
+      go.disabled = false; go.textContent = t.again;
+      canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
+      if (!out) { status.textContent = t.ready; showError(t.failed); return; }
+      status.textContent = '';
+      $('[data-rate]').textContent = `${signed(out.rate)} ${t.perDay}`;
+      $('[data-be]').textContent = `${num(out.beatError)} ms`;
+      $('[data-bphout]').textContent = `${out.bph.toLocaleString(fr ? 'fr-FR' : 'en-US')} ${t.bphUnit}`;
+      $('[data-quality]').textContent = `${Math.round(out.quality * 100)} %`;
+      const key = out.rate >= -4 && out.rate <= 6 ? 'chrono' : Math.abs(out.rate) <= 15 ? 'good' : Math.abs(out.rate) <= 30 ? 'fair' : 'check';
+      const be = out.beatError < 0.5 ? 'good' : out.beatError <= 1 ? 'ok' : 'bad';
+      $('[data-verdict]').textContent = `${t.verdict[key]}. ${t.beVerdict[be]}.`;
+      low.hidden = out.quality >= 0.6;
+      result.hidden = false; stage.hidden = true; // l'onde laisse la place au résultat
+      if (save) save.hidden = false;
+      result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
+
+    go.addEventListener('click', async () => {
+      if (rec) { await finish(); return; }
+      error.hidden = true; result.hidden = true; stage.hidden = false;
+      if (!navigator.mediaDevices?.getUserMedia || typeof AudioWorkletNode === 'undefined') { showError(t.unsupported); return; }
+      try { rec = await startRecording(); } catch (e) {
+        const name = (e as DOMException)?.name;
+        showError(name === 'NotAllowedError' || name === 'SecurityError' ? t.micDenied : t.unsupported); return;
+      }
+      left = DURATION; go.textContent = t.stop;
+      status.textContent = `${t.listening} ${left} s`;
+      frame = requestAnimationFrame(draw);
+      timer = window.setInterval(() => {
+        left -= 1;
+        status.textContent = `${t.listening} ${left} s`;
+        if (left <= 0) finish();
+      }, 1000);
+    });
+  }
+</script>

@@ -22,6 +22,24 @@ const t = T[lang];
 const { Content } = await render(article);
 
 const path = articlePath(article);
+
+// Outil gratuit lié au sujet de l'article : encadré en tête de l'article (maillage vers les pages outil)
+const slug = path.split('/').filter(Boolean).pop() ?? '';
+const TOOL_SLUGS = {
+  timegrapher: ['timegrapher-lire-mesure-montre', 'precision-montre-mecanique', 'reviser-montre-automatique', 'montre-automatique-qui-s-arrete',
+    'how-to-read-timegrapher', 'mechanical-watch-accuracy', 'automatic-watch-service-interval', 'automatic-watch-stops'],
+  size: ['taille-montre-poignet', 'watch-size-for-wrist'],
+};
+const TOOLS = {
+  timegrapher: lang === 'fr'
+    ? { href: '/outils/timegrapher/', kicker: 'Outil gratuit', title: 'Timegrapher en ligne', text: 'Mesurez la marche de votre montre avec le micro de votre téléphone, en 30 secondes.' }
+    : { href: '/en/tools/timegrapher/', kicker: 'Free tool', title: 'Online timegrapher', text: 'Measure your watch’s rate with your phone’s microphone, in 30 seconds.' },
+  size: lang === 'fr'
+    ? { href: '/outils/taille-montre-poignet/', kicker: 'Outil gratuit', title: 'Calculateur de taille de montre', text: 'Entrez votre tour de poignet : diamètre conseillé et montres portées sur des poignets comme le vôtre.' }
+    : { href: '/en/tools/watch-size-calculator/', kicker: 'Free tool', title: 'Watch size calculator', text: 'Enter your wrist size: suggested diameter and watches worn on wrists like yours.' },
+} as const;
+const toolKey = (Object.keys(TOOL_SLUGS) as (keyof typeof TOOL_SLUGS)[]).find((k) => TOOL_SLUGS[k].includes(slug));
+const tool = toolKey ? TOOLS[toolKey] : null;
 const translations = await getTranslations(article);
 const alternates = translations.map((a) => ({ lang: a.data.lang, path: articlePath(a) }));
 
@@ -106,6 +124,13 @@ const jsonLd = [
         />
         {data.coverCaption && <figcaption>{typo(data.coverCaption, lang)}</figcaption>}
       </figure>
+    )}
+    {tool && (
+      <a class="tool-callout" href={tool.href}>
+        <span class="eyebrow">{tool.kicker}</span>
+        <strong>{tool.title} →</strong>
+        <span>{tool.text}</span>
+      </a>
     )}
     <div class="prose">
       <Content />

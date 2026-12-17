@@ -1,6 +1,6 @@
 ---
-title: "How often should you service an automatic watch?"
-description: "Full service, water-resistance checks, batteries: how often to service a mechanical or quartz watch, and the warning signs you shouldn't ignore."
+title: "How often should you service a mechanical watch? Intervals by brand"
+description: "Every 5 to 10 years for most mechanical watches: service intervals by brand (Rolex, Omega, Tudor…), water-resistance checks and warning signs."
 lang: en
 translationKey: watch-service-interval
 category: Care
