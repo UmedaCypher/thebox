@@ -14,7 +14,7 @@ const S = defineStrings({ heading: 'Mon mois au poignet', days: ['L', 'M', 'M', 
 const DISPLAY = '"Bodoni Moda Variable", Georgia, serif';
 const BODY = '"Hanken Grotesk Variable", Helvetica, Arial, sans-serif';
 
-function loadImage(src: string): Promise<HTMLImageElement | null> {
+function loadOnce(src: string): Promise<HTMLImageElement | null> {
   return new Promise(resolve => {
     const img = new Image();
     img.crossOrigin = 'anonymous';
@@ -22,6 +22,17 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
     img.onerror = () => resolve(null);
     img.src = src;
   });
+}
+
+/**
+ * Charge une image utilisable dans un canvas. Une photo déjà affichée dans la page est en cache
+ * sans les en-têtes CORS : le navigateur la refuse alors au canvas. En cas d'échec, on la recharge
+ * sous une adresse distincte (paramètre ajouté), qui force une vraie requête CORS.
+ */
+async function loadImage(src: string): Promise<HTMLImageElement | null> {
+  const img = await loadOnce(src);
+  if (img || src.startsWith('/') || src.startsWith('blob:') || src.startsWith('data:')) return img;
+  return loadOnce(`${src}${src.includes('?') ? '&' : '?'}partage=1`);
 }
 
 async function ready() {

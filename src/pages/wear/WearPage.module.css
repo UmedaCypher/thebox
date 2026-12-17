@@ -84,6 +84,13 @@
 
 /* Feuille du jour */
 .dayList { list-style: none; display: flex; flex-direction: column; }
+.dayItem { display: flex; align-items: center; gap: var(--sp-2); border-bottom: 1px solid var(--line); }
+.dayItem .dayRow { border-bottom: 0; }
+.dayShare {
+  flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--r-pill);
+  color: var(--text-2); background: rgba(255, 255, 255, 0.05);
+}
+.dayShare:hover { color: var(--text); }
 .dayRow { width: 100%; display: flex; align-items: center; gap: var(--sp-4); padding: var(--sp-2) 0; text-align: left; border-bottom: 1px solid var(--line); }
 .dayRowPhoto { width: 56px; flex: none; border-radius: var(--r-md); }
 .dayRowText { display: flex; flex-direction: column; flex: 1; min-width: 0; }

@@ -24,6 +24,7 @@ import WearStrip from '../../components/WearStrip/WearStrip';
 import Sparkline from '../../components/Sparkline/Sparkline';
 import PremiumSheet from '../../components/PremiumSheet/PremiumSheet';
 import TheftPanel from '../../components/Theft/TheftPanel';
+import ShareShotButton from '../../components/ShareShot/ShareShotButton';
 import AccuracyCard from '../../components/Accuracy/AccuracyCard';
 import { FREE_WATCH_LIMIT } from '../../lib/features';
 import s from './WatchPage.module.css';
@@ -225,7 +226,7 @@ export default function WatchPage() {
   const c = useStrings(COMMON);
   const toast = useToast();
   const { watchId } = useParams();
-  const { user, isPremium } = useAuth();
+  const { user, profile, isPremium } = useAuth();
   const uid = user!.id;
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
@@ -272,7 +273,13 @@ export default function WatchPage() {
       <div className={s.layout}>
         <div className={s.media}>
           <Glow src={thumbSrc(current?.storage_path).src}>
-            <Cushion src={photoUrl(current?.storage_path)} alt={`${watch.brand} ${watch.model}`} ratio="portrait" className={s.hero} />
+            <Cushion src={photoUrl(current?.storage_path)} alt={`${watch.brand} ${watch.model}`} ratio="portrait" className={s.hero}>
+              {/* Partager la photo affichée, mise en page aux couleurs d'Arcora */}
+              {current && (
+                <ShareShotButton iconOnly className={s.heroShare}
+                  shot={{ photo: photoUrl(current.storage_path)!, brand: watch.brand, model: watch.model, wristCm: profile?.wrist_size_cm, username: profile?.username }} />
+              )}
+            </Cushion>
           </Glow>
           {photos.length > 1 && (
             <div className={s.thumbs} role="tablist" aria-label={t.photos}>
@@ -466,6 +473,7 @@ function PassportTab({ watch, uid, onUpdate }: { watch: Watch; uid: string; onUp
 
 function WearTab({ watch, days, logs, isPremium, onPremium }: { watch: Watch; days: Set<string>; logs: WearLog[]; isPremium: boolean; onPremium: () => void }) {
   const t = useStrings(S);
+  const { profile } = useAuth();
   const [limit, setLimit] = useState(10);
   // Historique de portage : chaque jour porté, sa note et ses wrist shots (Wrist Check)
   const history = useMemo(() => {
@@ -504,6 +512,8 @@ function WearTab({ watch, days, logs, isPremium, onPremium }: { watch: Watch; da
                         <Img src={thumbSrc(p.storage_path).src ?? ''} fallback={thumbSrc(p.storage_path).fallback} alt={t.shotOf(formatDate(h.day))} />
                       </a>
                     ))}
+                    <ShareShotButton iconOnly className={s.historyShare}
+                      shot={{ photo: photoUrl(h.photos[0].storage_path)!, brand: watch.brand, model: watch.model, wristCm: profile?.wrist_size_cm, username: profile?.username }} />
                   </span>
                 )}
               </li>

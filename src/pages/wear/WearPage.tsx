@@ -10,6 +10,7 @@ import { withRef } from '../../lib/source';
 import { formatDate, formatNumber, plural, toISODate, todayISO } from '../../lib/format';
 import { drawMonthCard, shareImage } from '../../lib/shareCard';
 import type { Watch } from '../../types';
+import ShareShotButton from '../../components/ShareShot/ShareShotButton';
 import { Button, Cushion, EmptyState, IconButton, Img, LinkButton, Notice, PageHeader, Sheet, Stat } from '../../components/ui';
 import { defineStrings, getLocale, useStrings } from '../../i18n';
 import NewsTeaser from '../../components/NewsTeaser/NewsTeaser';
@@ -275,13 +276,19 @@ export default function WearPage() {
           <ul className={s.dayList}>
             {watches.map(w => {
               const on = (byDay.get(openDay) ?? []).includes(w.id);
+              // Wrist shot de ce jour : on peut le partager depuis la liste
+              const shot = w.photos?.find(p => p.worn_on === openDay && p.photo_type === 'wrist_shot');
               return (
-                <li key={w.id}>
+                <li key={w.id} className={s.dayItem}>
                   <button className={s.dayRow} aria-pressed={on} onClick={() => toggle(w.id, openDay)}>
-                    <Cushion src={thumbFor(w).src} fallbackSrc={thumbFor(w).fallback} alt="" className={s.dayRowPhoto} />
+                    <Cushion src={shot ? thumbSrc(shot.storage_path).src : thumbFor(w).src} fallbackSrc={shot ? thumbSrc(shot.storage_path).fallback : thumbFor(w).fallback} alt="" className={s.dayRowPhoto} />
                     <span className={s.dayRowText}><strong>{w.model}</strong><span>{w.brand}</span></span>
                     <span className={s.dayRowCheck} aria-hidden="true">{on && <Check size={18} strokeWidth={2.4} />}</span>
                   </button>
+                  {shot && (
+                    <ShareShotButton iconOnly className={s.dayShare}
+                      shot={{ photo: photoUrl(shot.storage_path)!, brand: w.brand, model: w.model, wristCm: profile?.wrist_size_cm, username: profile?.username }} />
+                  )}
                 </li>
               );
             })}
