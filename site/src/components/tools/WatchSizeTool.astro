@@ -1,0 +1,231 @@
+---
+// Calculateur de taille de montre : tour de poignet → diamètre et corne à corne conseillés,
+// puis les montres réellement portées sur des poignets de la même taille (Galerie et pages « au poignet »).
+// Les repères sont ceux de l'article « Quelle taille de montre pour mon poignet ».
+import Base from '../../layouts/Base.astro';
+import { SITE, magazinePath, type Lang } from '../../lib/i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const fr = lang === 'fr';
+const path = fr ? '/outils/taille-montre-poignet/' : '/en/tools/watch-size-calculator/';
+const alternates = [{ lang: 'fr' as const, path: '/outils/taille-montre-poignet/' }, { lang: 'en' as const, path: '/en/tools/watch-size-calculator/' }];
+const mag = magazinePath(lang);
+const guide = fr ? `${mag}taille-montre-poignet/` : `${mag}watch-size-for-wrist/`;
+
+const t = fr ? {
+  title: 'Calculateur de taille de montre selon votre tour de poignet',
+  description: 'Entrez votre tour de poignet : le calculateur donne le diamètre et la longueur corne à corne conseillés, et montre des montres portées sur des poignets comme le vôtre.',
+  eyebrow: 'Outil gratuit',
+  h1: 'Quelle taille de montre pour votre poignet ?',
+  lede: 'Entrez votre tour de poignet : vous obtenez le diamètre de boîtier et la longueur corne à corne qui vous iront, puis de vraies photos de montres portées sur des poignets comme le vôtre.',
+  wrist: 'Votre tour de poignet', unitCm: 'cm', unitIn: 'pouces',
+  diameter: 'Diamètre conseillé', l2l: 'Corne à corne', upTo: 'jusqu’à', plus: 'et plus', beyond: 'au-delà de',
+  sweet: 'Le plus équilibré', mm: 'mm',
+  seeGallery: (lo: string, hi: string) => `Voir des montres sur des poignets de ${lo} à ${hi} cm`,
+  seeModels: 'Parcourir les montres au poignet, modèle par modèle',
+  howTitle: 'Mesurer son tour de poignet',
+  how: 'Entourez votre poignet juste sous l’os avec un mètre ruban souple, sans serrer. À défaut, prenez une ficelle ou une bande de papier, marquez le point de rencontre, puis mesurez-la à plat avec une règle.',
+} : {
+  title: 'Watch size calculator: the right case size for your wrist',
+  description: 'Enter your wrist size: the calculator gives the case diameter and lug-to-lug length that suit you, and shows real watches worn on wrists like yours.',
+  eyebrow: 'Free tool',
+  h1: 'What watch size fits your wrist?',
+  lede: 'Enter your wrist size: you get the case diameter and lug-to-lug length that will suit you, then real photos of watches worn on wrists like yours.',
+  wrist: 'Your wrist size', unitCm: 'cm', unitIn: 'in',
+  diameter: 'Suggested diameter', l2l: 'Lug-to-lug', upTo: 'up to', plus: 'and up', beyond: 'over',
+  sweet: 'The most balanced', mm: 'mm',
+  seeGallery: (lo: string, hi: string) => `See watches on ${lo}–${hi} cm wrists`,
+  seeModels: 'Browse watches on the wrist, model by model',
+  howTitle: 'How to measure your wrist',
+  how: 'Wrap a soft tape measure around your wrist just below the bone, without pulling tight. No tape? Use a piece of string or a strip of paper, mark where it meets, then lay it flat against a ruler.',
+};
+
+const faq = fr ? [
+  ['Quelle taille de montre pour un poignet de 17 cm ?', 'Sur un poignet de 17 cm, un diamètre de 38 à 42 mm tombe bien, avec une longueur corne à corne jusqu’à 49 mm environ. Autour de 40 mm, c’est la taille la plus polyvalente.'],
+  ['Quelle taille de montre pour un poignet fin (15 à 16 cm) ?', 'Visez 36 à 39 mm de diamètre et une longueur corne à corne sous 46 mm. Les montres habillées, les boîtiers fins et les cornes courtes paraissent plus grandes qu’une plongeuse au même diamètre.'],
+  ['Le diamètre suffit-il pour choisir ?', 'Non : la longueur corne à corne compte autant. Si les cornes dépassent la largeur du poignet, la montre paraît trop grande, même avec un diamètre raisonnable. L’épaisseur et la couleur du cadran jouent aussi.'],
+  ['Comment mesurer le diamètre d’une montre ?', 'D’un bord à l’autre du boîtier, de 9 h à 3 h, couronne exclue. C’est la valeur qu’indiquent les fabricants.'],
+] : [
+  ['What watch size for a 7-inch (17.5 cm) wrist?', 'On a 7-inch wrist, a 38–42 mm case sits well, with a lug-to-lug length up to about 49 mm. Around 40 mm is the most versatile size.'],
+  ['What watch size for a small wrist (6–6.5 in)?', 'Aim for a 36–39 mm case and a lug-to-lug length under 46 mm. Dress watches, thin cases and short lugs wear larger than a diver of the same diameter.'],
+  ['Is the diameter enough to choose?', 'No: lug-to-lug matters just as much. If the lugs overhang your wrist, the watch looks too big even with a sensible diameter. Thickness and dial colour play a part too.'],
+  ['How do you measure a watch’s diameter?', 'Edge to edge across the case, 9 to 3 o’clock, without the crown. That’s the figure brands quote.'],
+];
+
+// Repères du guide : bornes du tour de poignet (cm), diamètre conseillé et corne à corne maximale (mm)
+const BANDS = [
+  { max: 15, d: [34, 37], l: 42 },
+  { max: 16.5, d: [36, 39], l: 46 },
+  { max: 18, d: [38, 42], l: 49 },
+  { max: 19.5, d: [40, 44], l: 52 },
+  { max: 99, d: [42, 46], l: 52, open: true },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org', '@type': 'WebApplication', name: fr ? 'Calculateur de taille de montre Arcora' : 'Arcora watch size calculator',
+    url: SITE + path, description: t.description, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Web',
+    inLanguage: lang, offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+    publisher: { '@type': 'Organization', name: 'Arcora', url: SITE },
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+  {
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Arcora', item: SITE + '/' },
+      { '@type': 'ListItem', position: 2, name: fr ? 'Taille de montre' : 'Watch size calculator', item: SITE + path },
+    ],
+  },
+];
+const strings = { ...t, seeGallery: fr ? 'Voir des montres sur des poignets de {lo} à {hi} cm' : 'See watches on {lo}–{hi} cm wrists' };
+---
+<Base lang={lang} title={t.title} description={t.description} path={path} alternates={alternates} jsonLd={jsonLd}>
+  <section class="wrap mag-hero tool-hero">
+    <nav class="crumbs" aria-label={fr ? 'Fil d’Ariane' : 'Breadcrumb'}><a href="/">Arcora</a> › {fr ? 'Outils' : 'Tools'} › {fr ? 'Taille de montre' : 'Watch size'}</nav>
+    <p class="eyebrow">{t.eyebrow}</p>
+    <h1>{t.h1}</h1>
+    <p>{t.lede}</p>
+  </section>
+
+  <section class="wrap">
+    <div class="ws" data-ws data-strings={JSON.stringify(strings)} data-bands={JSON.stringify(BANDS)} data-lang={lang}>
+      <div class="ws-head">
+        <label for="ws-wrist">{t.wrist}</label>
+        <div class="ws-units" role="group" aria-label={fr ? 'Unité' : 'Unit'}>
+          <button type="button" data-unit="cm" aria-pressed={fr ? 'true' : 'false'}>{t.unitCm}</button>
+          <button type="button" data-unit="in" aria-pressed={fr ? 'false' : 'true'}>{t.unitIn}</button>
+        </div>
+      </div>
+      <output class="ws-value" for="ws-wrist" data-value>17 cm</output>
+      <input id="ws-wrist" class="ws-range" type="range" min="13" max="22" step="0.5" value={fr ? '17' : '17.5'} data-wrist />
+      <div class="ws-stats">
+        <div class="ws-stat ws-main"><span>{t.diameter}</span><strong data-d>38 à 42 mm</strong><small data-sweet></small></div>
+        <div class="ws-stat"><span>{t.l2l}</span><strong data-l>jusqu’à 49 mm</strong></div>
+      </div>
+      <a class="btn ws-go" data-gallery href="/galerie?min=16.5&max=17.5">{t.seeGallery('16,5', '17,5')}</a>
+      <a class="ws-link" href="/au-poignet/">{t.seeModels}</a>
+    </div>
+  </section>
+
+  <article class="article tool-article">
+    <div class="prose">
+      <h2>{t.howTitle}</h2>
+      <p>{t.how}</p>
+      {fr ? (
+        <>
+          <h2>Le tableau des tailles</h2>
+          <table>
+            <thead><tr><th>Tour de poignet</th><th>Diamètre conseillé</th><th>Corne à corne</th></tr></thead>
+            <tbody>
+              <tr><td>Moins de 15 cm</td><td>34 à 37 mm</td><td>jusqu’à 42 mm</td></tr>
+              <tr><td>15 à 16,5 cm</td><td>36 à 39 mm</td><td>jusqu’à 46 mm</td></tr>
+              <tr><td>16,5 à 18 cm</td><td>38 à 42 mm</td><td>jusqu’à 49 mm</td></tr>
+              <tr><td>18 à 19,5 cm</td><td>40 à 44 mm</td><td>jusqu’à 52 mm</td></tr>
+              <tr><td>Plus de 19,5 cm</td><td>42 mm et plus</td><td>au-delà de 52 mm</td></tr>
+            </tbody>
+          </table>
+          <p>Ces repères sont un point de départ. Une montre fine, aux cornes courtes ou au cadran sombre paraît plus petite ; une plongeuse à lunette large, plus grande. Le plus sûr reste de voir la montre portée : c’est l’idée de la <a href="/galerie">galerie au poignet</a>, où chaque photo indique le tour de poignet de son auteur.</p>
+          <p>Tout le détail (épaisseur, entrecorne, bracelet) dans notre guide : <a href={guide}>quelle taille de montre pour mon poignet</a>.</p>
+        </>
+      ) : (
+        <>
+          <h2>Watch size chart</h2>
+          <table>
+            <thead><tr><th>Wrist size</th><th>Suggested diameter</th><th>Lug-to-lug</th></tr></thead>
+            <tbody>
+              <tr><td>Under 6 in (15 cm)</td><td>34–37 mm</td><td>up to 42 mm</td></tr>
+              <tr><td>6–6.5 in (15–16.5 cm)</td><td>36–39 mm</td><td>up to 46 mm</td></tr>
+              <tr><td>6.5–7 in (16.5–18 cm)</td><td>38–42 mm</td><td>up to 49 mm</td></tr>
+              <tr><td>7–7.7 in (18–19.5 cm)</td><td>40–44 mm</td><td>up to 52 mm</td></tr>
+              <tr><td>Over 7.7 in (19.5 cm)</td><td>42 mm and up</td><td>over 52 mm</td></tr>
+            </tbody>
+          </table>
+          <p>These are a starting point. A thin watch, short lugs or a dark dial wear smaller; a diver with a wide bezel wears larger. The surest way is to see the watch on a wrist: that’s the idea behind the <a href="/galerie">wrist gallery</a>, where every photo shows the owner’s wrist size.</p>
+          <p>All the details (thickness, lug width, strap) in our guide: <a href={guide}>what watch size fits my wrist</a>.</p>
+        </>
+      )}
+      <h2>{fr ? 'Questions fréquentes' : 'Frequently asked questions'}</h2>
+      {faq.map(([q, a]) => (<><h3>{q}</h3><p>{a}</p></>))}
+    </div>
+  </article>
+
+  <aside class="wrap">
+    <div class="cta">
+      <h2>{fr ? 'Partagez votre poignet, aidez les suivants' : 'Share your wrist, help the next buyer'}</h2>
+      <p>{fr ? 'Sur Arcora, ajoutez vos montres et une photo au poignet avec votre tour de poignet : elle aidera d’autres collectionneurs à choisir la bonne taille.' : 'On Arcora, add your watches and a wrist shot with your wrist size: it helps other collectors pick the right size.'}</p>
+      <a class="btn" data-liquid href={`/signup?src=outil-taille-${lang}`}>{fr ? 'Créer mon écrin' : 'Create my collection'}</a>
+    </div>
+  </aside>
+</Base>
+
+<style>
+  .tool-hero .crumbs { font-size: var(--fs-sm); color: var(--text-3); margin: 0 0 20px; }
+  .tool-hero .crumbs a { color: var(--text-2); text-decoration: none; }
+  .ws {
+    max-width: calc(var(--read-max) - 2 * var(--gutter)); margin: 0 auto; padding: var(--sp-5);
+    display: flex; flex-direction: column; gap: var(--sp-4);
+    border-radius: var(--r-xl); border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow);
+    background:
+      radial-gradient(90% 70% at 50% 0%, color-mix(in srgb, var(--brass) 18%, transparent), transparent 70%),
+      var(--glass-bg);
+  }
+  .ws-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: var(--fs-sm); color: var(--text-2); }
+  .ws-units { display: inline-flex; padding: 3px; border-radius: var(--r-pill); background: rgba(0, 0, 0, 0.25); border: 1px solid var(--line); }
+  .ws-units button {
+    min-height: 34px; min-width: 64px; padding: 0 12px; border: 0; border-radius: var(--r-pill);
+    background: transparent; color: var(--text-2); font: inherit; font-weight: 600; cursor: pointer;
+  }
+  .ws-units button[aria-pressed='true'] { background: var(--cushion); color: var(--text); }
+  .ws-value { font-size: 2.6rem; font-weight: 650; line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
+  .ws-range { width: 100%; accent-color: var(--brass); height: 32px; }
+  .ws-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .ws-stat { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: var(--r-md); background: rgba(0, 0, 0, 0.2); border: 1px solid var(--line); }
+  .ws-stat span { font-size: 0.8rem; color: var(--text-3); }
+  .ws-stat strong { font-size: 1.25rem; font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1.3; }
+  .ws-stat small { font-size: var(--fs-sm); color: var(--text-2); }
+  .ws-main strong { color: var(--brass-hover); }
+  .ws-go { width: 100%; min-height: 52px; white-space: normal; text-align: center; line-height: 1.25; }
+  .ws-link { align-self: center; font-size: var(--fs-sm); }
+  .tool-article { padding-top: 8px; }
+</style>
+
+<script>
+  type Band = { max: number; d: [number, number]; l: number; open?: boolean };
+  const root = document.querySelector<HTMLElement>('[data-ws]');
+  if (root) {
+    const t = JSON.parse(root.dataset.strings!);
+    const bands: Band[] = JSON.parse(root.dataset.bands!);
+    const fr = root.dataset.lang === 'fr';
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const range = $<HTMLInputElement>('[data-wrist]');
+    let unit: 'cm' | 'in' = fr ? 'cm' : 'in';
+    const num = (n: number, d = 1) => n.toLocaleString(fr ? 'fr-FR' : 'en-US', { minimumFractionDigits: n % 1 ? d : 0, maximumFractionDigits: d });
+
+    const render = () => {
+      const cm = Number(range.value);
+      const b = bands.find((x) => cm < x.max) ?? bands[bands.length - 1];
+      $('[data-value]').textContent = unit === 'cm' ? `${num(cm)} cm` : `${num(cm / 2.54)} in · ${num(cm)} cm`;
+      range.setAttribute('aria-valuetext', `${num(cm)} cm`);
+      const nb = '\u00a0'; // espaces insécables : « jusqu'à 49 mm » ne se coupe pas
+      $('[data-d]').textContent = b.open ? `${b.d[0]}${nb}${t.mm} ${t.plus}` : `${b.d[0]}–${b.d[1]}${nb}${t.mm}`;
+      $('[data-l]').textContent = b.open ? `${t.beyond}${nb}${b.l}${nb}${t.mm}` : `${t.upTo}${nb}${b.l}${nb}${t.mm}`;
+      // Le centre de la fourchette, ajusté à la position du poignet dans sa tranche
+      const lo = bands[bands.indexOf(b) - 1]?.max ?? 13;
+      const span = (b.open ? 22 : b.max) - lo;
+      const pos = Math.min(1, Math.max(0, (cm - lo) / span));
+      const sweet = Math.round(b.d[0] + (b.d[1] - b.d[0]) * (0.3 + 0.4 * pos));
+      $('[data-sweet]').textContent = `${t.sweet}${fr ? '\u00a0: ' : ': '}${sweet}\u00a0${t.mm}`;
+      const gLo = Math.max(13, cm - 0.5), gHi = cm + 0.5;
+      const a = $<HTMLAnchorElement>('[data-gallery]');
+      a.href = `/galerie?min=${gLo}&max=${gHi}`;
+      a.textContent = t.seeGallery.replace('{lo}', num(gLo)).replace('{hi}', num(gHi));
+    };
+    range.addEventListener('input', render);
+    root.querySelectorAll<HTMLButtonElement>('[data-unit]').forEach((btn) => btn.addEventListener('click', () => {
+      unit = btn.dataset.unit as 'cm' | 'in';
+      root.querySelectorAll('[data-unit]').forEach((x) => x.setAttribute('aria-pressed', String(x === btn)));
+      render();
+    }));
+    render();
+  }
+</script>
