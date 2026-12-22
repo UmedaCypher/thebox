@@ -355,8 +355,9 @@ export default function DashboardPage() {
             {explain && <p className={s.explain}>{st.explain}</p>}
             <div className={s.streakTop}>
               <span className={s.metric}>
-                <b className="num">{streakAlive ? streak.data.current : streak.data.paused_length}</b>
-                <span>{(streakAlive ? streak.data.current : streak.data.paused_length) > 1 ? st.daysInRow : st.dayInRow}</span>
+                {/* Série interrompue (plus de 2 jours sans Wrist Check) : 0, l'ancienne longueur reste dans le message et le record */}
+                <b className="num">{streakAlive ? streak.data.current : 0}</b>
+                <span>{(streakAlive ? streak.data.current : 0) > 1 ? st.daysInRow : st.dayInRow}</span>
               </span>
               {streak.data.best > 0 && <span className={s.small}>{st.best(streak.data.best)}</span>}
             </div>

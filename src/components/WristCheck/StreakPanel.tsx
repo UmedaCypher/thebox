@@ -27,7 +27,7 @@ export default function StreakPanel({ streak, onCheck, showBadges = true, showBu
       <div className={s.head}>
         <div>
           <p className="panel-kicker">Wrist Check</p>
-          <p className={s.big}>{alive ? t.series(streak.current) : streak.status === 'paused' ? t.days(streak.paused_length) : '—'}</p>
+          <p className={s.big}>{alive ? t.series(streak.current) : streak.status === 'paused' ? t.series(0) : '—'}</p>
           <p className={s.msg}>{message}</p>
         </div>
         {onCheck && showButton && streak.status !== 'done' && (

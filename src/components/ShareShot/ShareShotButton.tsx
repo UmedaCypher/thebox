@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Share2 } from 'lucide-react';
+import { Download, Share2 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { trackEvent } from '../../lib/api';
-import { drawShotCard, shareImage, SHOT_TONES, type ShotCardInput, type ShotTone } from '../../lib/shareCard';
+import { downloadImage, drawShotCard, shareImage, SHOT_TONES, type ShotCardInput, type ShotTone } from '../../lib/shareCard';
 import { withRef } from '../../lib/source';
 import { Button, Notice, Segmented, Sheet } from '../ui';
 import { defineStrings, useStrings } from '../../i18n';
@@ -16,6 +16,8 @@ const S = defineStrings({
   tones: { laiton: 'Laiton', ruby: 'Rubis', lume: 'Lume' } as Record<ShotTone, string>,
   preview: 'Aperçu de l’image partagée',
   send: 'Partager',
+  download: 'Télécharger',
+  downloaded: 'Image enregistrée dans vos téléchargements.',
   preparing: 'Préparation…',
   failed: 'Partage impossible.',
   text: (watch: string, link: string) => `${watch ? `${watch} au poignet` : 'Au poignet'}, sur Arcora ${link}`,
@@ -26,6 +28,8 @@ const S = defineStrings({
   tones: { laiton: 'Brass', ruby: 'Ruby', lume: 'Lume' } as Record<ShotTone, string>,
   preview: 'Preview of the shared image',
   send: 'Share',
+  download: 'Download',
+  downloaded: 'Image saved to your downloads.',
   preparing: 'Preparing…',
   failed: "Couldn't share.",
   text: (watch: string, link: string) => `${watch ? `${watch} on the wrist` : 'On the wrist'}, on Arcora ${link}`,
@@ -52,12 +56,13 @@ export default function ShareShotButton({ shot, className, iconOnly = false }: {
   const [url, setUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState(false);
 
   // L'image est refaite à chaque changement de lumière, tant que l'aperçu est ouvert
   useEffect(() => {
     if (!open) return;
     let live = true;
-    setBlob(null); setError(null);
+    setBlob(null); setError(null); setSaved(false);
     drawShotCard(shot, tone).then(b => { if (live) setBlob(b); }, e => { if (live) setError(e instanceof Error ? e.message : t.failed); });
     return () => { live = false; };
   }, [open, tone, shot.photo]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -71,15 +76,22 @@ export default function ShareShotButton({ shot, className, iconOnly = false }: {
     setTone(v);
     try { localStorage.setItem(TONE_KEY, v); } catch { /* préférence non retenue */ }
   };
+  const watch = [shot.brand, shot.model].filter(Boolean).join(' ');
+  const fileName = `${`arcora-${watch || 'wrist-shot'}`.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/-+$/, '')}.png`;
+  // Pour un forum, un groupe Facebook ou Reddit : l'image seule, à joindre à la main
+  const download = () => {
+    if (!blob) return;
+    trackEvent('link_shared');
+    downloadImage(blob, fileName);
+    setSaved(true);
+  };
   const send = async () => {
     if (!blob) return;
     setBusy(true);
     try {
-      const watch = [shot.brand, shot.model].filter(Boolean).join(' ');
       const link = withRef(`${window.location.origin}/galerie`, profile?.username);
-      const name = `arcora-${watch || 'wrist-shot'}`.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/-+$/, '');
       trackEvent('link_shared');
-      await shareImage(blob, `${name}.png`, t.text(watch, link));
+      await shareImage(blob, fileName, t.text(watch, link));
     } catch (e) {
       setError(e instanceof Error ? e.message : t.failed);
     }
@@ -104,9 +116,15 @@ export default function ShareShotButton({ shot, className, iconOnly = false }: {
               <Segmented label={t.tone} value={tone} onChange={pick}
                 options={SHOT_TONES.map(v => ({ value: v, label: t.tones[v] }))} />
               {error && <Notice tone="error">{error}</Notice>}
-              <Button onClick={send} disabled={!blob || busy}>
-                <Share2 size={16} aria-hidden="true" />{busy ? t.preparing : t.send}
-              </Button>
+              {saved && <Notice tone="ok">{t.downloaded}</Notice>}
+              <div className={s.actions}>
+                <Button variant="secondary" onClick={download} disabled={!blob}>
+                  <Download size={16} aria-hidden="true" />{t.download}
+                </Button>
+                <Button onClick={send} disabled={!blob || busy}>
+                  <Share2 size={16} aria-hidden="true" />{busy ? t.preparing : t.send}
+                </Button>
+              </div>
             </div>
           </Sheet>
         </div>,

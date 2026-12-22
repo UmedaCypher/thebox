@@ -165,16 +165,22 @@ export async function drawMonthCard(input: MonthCardInput): Promise<Blob> {
 }
 
 /** Partage natif (mobile) ou téléchargement. */
+/** Enregistre l'image sur l'appareil (Téléchargements, ou Fichiers sur iPhone), pour la poster où l'on veut. */
+export function downloadImage(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
 export async function shareImage(blob: Blob, filename: string, text: string) {
   const file = new File([blob], filename, { type: 'image/png' });
   const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
   if (nav.canShare?.({ files: [file] })) {
     try { await nav.share({ files: [file], text }); return 'shared'; } catch { return 'cancelled'; }
   }
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = filename; a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  downloadImage(blob, filename);
   return 'downloaded';
 }
 

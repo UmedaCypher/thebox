@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { Camera, Check, Share2, Watch as WatchIcon, X } from 'lucide-react';
+import { Camera, Check, Download, Share2, Watch as WatchIcon, X } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { addWatchPhoto, addWear, getMyWearStreak, mainPhoto, saveProfile, thumbSrc } from '../../lib/api';
 import type { Watch, WearStreak } from '../../types';
@@ -10,7 +10,7 @@ import { useToast } from '../Toast/Toast';
 import { defineStrings, useStrings } from '../../i18n';
 import { formatDate, toISODate } from '../../lib/format';
 import { PHOTO_MILESTONES, STREAK_MILESTONES, STREAK_STRINGS } from './streak';
-import { drawWristCheckStory, shareImage } from '../../lib/shareCard';
+import { downloadImage, drawWristCheckStory, shareImage } from '../../lib/shareCard';
 import s from './WristCheck.module.css';
 
 const MAX_PHOTOS = 3;
@@ -40,6 +40,7 @@ const S = defineStrings({
   doneTitle: 'C’est noté',
   doneText: 'Partagez votre Wrist Check en story : vos abonnés verront la montre du jour.',
   shareStory: 'Partager en story',
+  download: 'Télécharger l’image',
   preparing: 'Préparation…',
   finish: 'Terminer',
   saving: 'Enregistrement…',
@@ -70,6 +71,7 @@ const S = defineStrings({
   doneTitle: 'Logged',
   doneText: 'Share your Wrist Check as a story: your followers will see today’s watch.',
   shareStory: 'Share as a story',
+  download: 'Download the image',
   preparing: 'Preparing…',
   finish: 'Done',
   saving: 'Saving…',
@@ -166,7 +168,8 @@ export default function WristCheckSheet({ open, onClose, watches, watchId, day, 
     }
   };
 
-  const shareStory = async () => {
+  // Story 1080 × 1920 : partagée (menu du téléphone) ou téléchargée (pour la poster ailleurs à la main)
+  const shareStory = async (mode: 'share' | 'download' = 'share') => {
     const w = watches.find(x => x.id === selWatch);
     if (!w || !done) return;
     setSharing(true);
@@ -175,7 +178,9 @@ export default function WristCheckSheet({ open, onClose, watches, watchId, day, 
         photo: files[0]?.url ?? null, brand: w.brand, model: w.model,
         dateLabel: formatDate(selDay, { day: 'numeric', month: 'long' }), streak: done.streak, username: profile?.username ?? null,
       });
-      await shareImage(blob, `arcora-wrist-check-${selDay}.png`, `${w.brand} ${w.model} · Wrist Check`);
+      const name = `arcora-wrist-check-${selDay}.png`;
+      if (mode === 'download') downloadImage(blob, name);
+      else await shareImage(blob, name, `${w.brand} ${w.model} · Wrist Check`);
     } catch (e) { toast(e instanceof Error ? e.message : String(e)); }
     setSharing(false);
   };
@@ -187,7 +192,8 @@ export default function WristCheckSheet({ open, onClose, watches, watchId, day, 
         <div className={s.form}>
           {files[0] && <img className={s.donePhoto} src={files[0].url} alt="" />}
           <p className={s.hint}>{t.doneText}</p>
-          <Button onClick={shareStory} disabled={sharing} block><Share2 size={16} aria-hidden="true" />{sharing ? t.preparing : t.shareStory}</Button>
+          <Button onClick={() => shareStory()} disabled={sharing} block><Share2 size={16} aria-hidden="true" />{sharing ? t.preparing : t.shareStory}</Button>
+          <Button variant="secondary" onClick={() => shareStory('download')} disabled={sharing} block><Download size={16} aria-hidden="true" />{t.download}</Button>
           <Button variant="ghost" onClick={onClose} block>{t.finish}</Button>
         </div>
       </Sheet>,
