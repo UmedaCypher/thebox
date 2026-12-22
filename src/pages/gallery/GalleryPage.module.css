@@ -167,3 +167,6 @@
 .rankMeter i[data-mid] { background: var(--lume); }
 .byModel { align-self: flex-start; font-size: var(--fs-sm); font-weight: 600; color: var(--brass); text-decoration: none; }
 .byModel:hover { text-decoration: underline; }
+
+/* « Voir plus » sous le mur de photos */
+.moreRow { display: flex; justify-content: center; padding: var(--sp-5) 0 var(--sp-2); }

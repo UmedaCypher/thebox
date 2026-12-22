@@ -4,7 +4,7 @@ import { ChevronDown, X } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLoad } from '../../hooks/useLoad';
-import { getFitRanking, listGalleryBrands, listGalleryShots, photoUrl, thumbPath } from '../../lib/api';
+import { GALLERY_PAGE, getFitRanking, listGalleryBrands, listGalleryShots, photoUrl, thumbPath } from '../../lib/api';
 import type { GalleryShot } from '../../types';
 import FitScale, { FitBadge } from '../../components/WristCheck/FitScale';
 import { Button, Cushion, EmptyState, IconButton, Img, LinkButton, Notice, PageHeader, Segmented } from '../../components/ui';
@@ -44,6 +44,7 @@ const S = defineStrings({
   photos: 'Photos',
   ranking: 'Classement',
   today: 'Wrist Checks du jour',
+  loadMore: 'Voir plus de photos', loadingMore: 'Chargement…',
   rankTitle: (range: string) => `Ce qui tombe le mieux ${range}`,
   rankRange: (lo: string, hi: string) => `sur un poignet de ${lo} à ${hi} cm`,
   rankFrom: (lo: string) => `sur un poignet de ${lo} cm et plus`,
@@ -83,6 +84,7 @@ const S = defineStrings({
   photos: 'Photos',
   ranking: 'Ranking',
   today: 'Today’s Wrist Checks',
+  loadMore: 'See more photos', loadingMore: 'Loading…',
   rankTitle: (range: string) => `What suits best ${range}`,
   rankRange: (lo: string, hi: string) => `a ${lo} to ${hi} cm wrist`,
   rankFrom: (lo: string) => `a wrist of ${lo} cm or more`,
@@ -115,8 +117,21 @@ function GalleryView() {
   const [view, setView] = useState<'photos' | 'ranking'>(params.get('vue') === 'classement' ? 'ranking' : 'photos');
   const [viewer, setViewer] = useState<GalleryShot | null>(null);
   const brands = useLoad(listGalleryBrands, []);
-  const shots = useLoad(() => listGalleryShots(filters), [filters], view === 'photos');
-  const todays = useLoad(() => listGalleryShots({ brand: null, minWrist: null, maxWrist: null, today: true }).catch(() => []), []);
+  // Toutes les photos, page par page : une même montre sous plusieurs lumières, chez plusieurs membres
+  const shots = useLoad(() => listGalleryShots({ ...filters, all: true }), [filters], view === 'photos');
+  const todays = useLoad(() => listGalleryShots({ brand: null, minWrist: null, maxWrist: null, today: true, all: true }).catch(() => []), []);
+  const [more, setMore] = useState<{ list: GalleryShot[]; last: number; busy: boolean }>({ list: [], last: GALLERY_PAGE, busy: false });
+  useEffect(() => { setMore({ list: [], last: GALLERY_PAGE, busy: false }); }, [filters]);
+  const firstPage = shots.data ?? [];
+  const allShots = [...firstPage, ...more.list.filter(m => !firstPage.some(p => p.id === m.id))];
+  const hasMore = more.list.length ? more.last === GALLERY_PAGE : firstPage.length === GALLERY_PAGE;
+  const loadMore = async () => {
+    setMore(m => ({ ...m, busy: true }));
+    try {
+      const page = await listGalleryShots({ ...filters, all: true, offset: firstPage.length + more.list.length });
+      setMore(m => ({ list: [...m.list, ...page], last: page.length, busy: false }));
+    } catch { setMore(m => ({ ...m, busy: false })); }
+  };
   const ranking = useLoad(() => getFitRanking(filters.minWrist, filters.maxWrist), [filters.minWrist, filters.maxWrist], view === 'ranking');
   const rangeLabel = filters.minWrist && filters.maxWrist ? t.rankRange(formatDecimal(filters.minWrist), formatDecimal(filters.maxWrist))
     : filters.minWrist ? t.rankFrom(formatDecimal(filters.minWrist)) : filters.maxWrist ? t.rankTo(formatDecimal(filters.maxWrist)) : t.rankAll;
@@ -195,7 +210,7 @@ function GalleryView() {
         </EmptyState>
       ) : (
         <div className={s.wall}><ul className={s.masonry}>
-          {shots.data.map((p, i) => (
+          {allShots.map((p, i) => (
             <li key={p.id} className={s.item} data-reveal data-parallax>
               <Cushion src={i % 9 === 0 || i % 9 === 5 ? p.url : p.thumb} fallbackSrc={i % 9 === 0 || i % 9 === 5 ? p.thumb : p.url} alt={t.onWrist(`${p.brand} ${p.model}`)} ratio="portrait" className={s.shot}>
                 {p.wrist_size_cm && <span className={`${s.wrist} num`}>{formatDecimal(p.wrist_size_cm)} cm</span>}
@@ -210,7 +225,13 @@ function GalleryView() {
               </Cushion>
             </li>
           ))}
-        </ul></div>
+        </ul>
+        {hasMore && (
+          <div className={s.moreRow}>
+            <Button variant="secondary" onClick={loadMore} disabled={more.busy}>{more.busy ? t.loadingMore : t.loadMore}</Button>
+          </div>
+        )}
+        </div>
       )}
       {viewer && createPortal(
         <div className={s.viewer} role="dialog" aria-modal="true" aria-label={`${viewer.brand} ${viewer.model}`} onClick={() => setViewer(null)}>

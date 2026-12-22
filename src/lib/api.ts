@@ -433,10 +433,18 @@ export async function listGalleryBrands(): Promise<string[]> {
   return ((data as { brand: string }[]) ?? []).map(b => b.brand).sort((a, b) => a.localeCompare(b));
 }
 
-export async function listGalleryShots(filters: { brand: string | null; minWrist: number | null; maxWrist: number | null; today?: boolean }): Promise<GalleryShot[]> {
+/** Taille d'une page de la Galerie : « Voir plus » charge la suivante. */
+export const GALLERY_PAGE = 60;
+
+/**
+ * Wrist shots publics. `all` : toutes les photos (la Galerie : une même montre sous plusieurs lumières) ;
+ * sinon la plus récente par montre (aperçus variés, comme sur l'accueil).
+ */
+export async function listGalleryShots(filters: { brand: string | null; minWrist: number | null; maxWrist: number | null; today?: boolean; all?: boolean; offset?: number }): Promise<GalleryShot[]> {
   const { data, error } = await supabase.rpc('get_public_wrist_shots', {
     selected_brand_filter: filters.brand, min_wrist_filter: filters.minWrist, max_wrist_filter: filters.maxWrist,
-    page_limit: filters.today ? 24 : 60, p_today: Boolean(filters.today),
+    page_limit: filters.today ? 24 : GALLERY_PAGE, page_offset: filters.offset ?? 0, p_today: Boolean(filters.today),
+    p_latest_per_watch: !filters.all,
   });
   fail(error, 'Chargement de la galerie impossible.');
   type Row = Social & {
